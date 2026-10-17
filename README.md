@@ -2,14 +2,16 @@
 
 프로젝트 기획 및 개발 저장소입니다.
 
+> AI로 기획·설계 문서를 작성할 때는 [AGENTS.md](AGENTS.md)와 [문서세트 작성 가이드](docs/문서세트_작성가이드_AI배포용_v1.0.md)를 따릅니다.
+
 ## 폴더 구조
 
 | 경로 | 용도 |
 |---|---|
-| `docs/01-planning` | 기획서, 요구사항, 로드맵 |
-| `docs/02-design` | 화면 설계, 아키텍처, ERD, API 명세 |
+| `docs/문서세트_작성가이드_AI배포용_v1.0.md` | 기획·설계 문서 작성 규격 |
+| `docs/design` | 기획·설계 문서 13종 (기획서, 기능명세, 화면, 데이터, API, 아키텍처 등) |
 | `docs/03-meeting-notes` | 회의록 |
-| `docs/04-decisions` | 주요 결정 기록(ADR) |
+| `docs/04-decisions` | 설계 외 프로젝트 운영 결정 기록 |
 | `docs/05-glossary` | 용어 사전 (서비스 / 개발 / 데이터) |
 | `src/frontend` | 프론트엔드 소스 코드 |
 | `src/backend` | 백엔드 소스 코드 |
