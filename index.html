@@ -118,6 +118,12 @@
       transition: transform 0.3s;
     }
     .theme-btn:hover { transform: rotate(20deg) scale(1.08); }
+    /* 캘린더 버튼 + 다크 모드 버튼 묶음 */
+    .nav-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .cal-btn { text-decoration: none; }
+    .cal-btn.active { box-shadow: 0 0 0 2px var(--ocean), var(--shadow); }   /* 캘린더를 보고 있을 때 */
+    .cal-btn:hover { transform: translateY(-2px) scale(1.08); }
+    .cal-btn:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
     .theme-btn:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
     .nav-links a {
       display: block;
@@ -395,6 +401,39 @@
       font-weight: 500;
     }
 
+    /* 캘린더 (안에 calendar.html이 그대로 들어 있어요) */
+    .calendar-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .calendar-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .calendar-bar p { color: var(--muted); font-size: 0.92rem; }
+    .calendar-full {
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .calendar-full:hover { border-color: var(--leaf); color: var(--leaf); }
+    .calendar-frame { display: block; width: 100%; height: min(820px, 85vh); border: 0; background: #fff; }
+    @media (max-width: 720px) { .calendar-frame { height: 680px; } }
+    [data-theme="dark"] .calendar-card { background: rgba(18, 32, 58, 0.72); border: 1px solid rgba(160, 200, 255, 0.10); }
+
     /* 연락처 카드 */
     .contact {
       display: flex;
@@ -493,7 +532,8 @@
       .nav-inner { padding: 10px 12px; gap: 8px; }
       .nav-links { margin-left: 0; }
       .nav-links a { padding: 6px 10px; font-size: 0.9rem; }
-      .theme-btn { margin-left: auto; width: 36px; height: 36px; }
+      .nav-actions { margin-left: auto; gap: 6px; }
+      .theme-btn { width: 36px; height: 36px; }
     }
     @media (max-width: 420px) {
       .grid-4 { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -525,8 +565,12 @@
         <li><a href="#interests">관심 분야</a></li>
         <li><a href="#contact">연락처</a></li>
       </ul>
-      <!-- 다크 모드 전환 버튼 -->
-      <button class="theme-btn" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기">🌙</button>
+      <div class="nav-actions">
+        <!-- 캘린더로 가는 버튼 -->
+        <a class="theme-btn cal-btn" href="#calendar" aria-label="캘린더로 가기" title="캘린더">📅</a>
+        <!-- 다크 모드 전환 버튼 -->
+        <button class="theme-btn" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기">🌙</button>
+      </div>
     </div>
   </nav>
 
@@ -701,6 +745,29 @@
     </section>
 
     <!-- =====================================================
+         📅 캘린더: 직접 만든 calendar.html을 이 파일 안에 통째로 넣었어요
+         (그래서 index.html 하나만 올려도 캘린더가 보여요.
+          캘린더를 고치면 다시 넣어야 해요)
+         ===================================================== -->
+    <section id="calendar" class="fold">
+      <h2 class="section-head">
+        <button class="fold-btn" type="button" aria-expanded="true" aria-controls="panel-calendar">
+          <span class="head-text"><span class="eyebrow">MY CALENDAR</span><span class="title">캘린더</span></span>
+          <span class="fold-hint">접기</span><span class="fold-arrow" aria-hidden="true">▾</span>
+        </button>
+      </h2>
+      <div class="panel" id="panel-calendar"><div class="panel-inner">
+      <div class="calendar-card reveal">
+        <div class="calendar-bar">
+          <p>📅 직접 만든 캘린더예요. 일정·할 일·지출을 적으면 이 브라우저에 저장돼요.</p>
+          <button type="button" class="calendar-full" id="calendarFull">⛶ 크게 보기</button>
+        </div>
+        <iframe class="calendar-frame" id="calendarFrame" title="캘린더"></iframe>
+      </div>
+      </div></div>
+    </section>
+
+    <!-- =====================================================
          ✏️ 3. 연락처: your@email.com 을 내 이메일로 바꾸세요 (두 군데!)
          ===================================================== -->
     <section id="contact" class="fold">
@@ -725,6 +792,2160 @@
       </div></div>
     </section>
   </main>
+  <!--APPS-START: 캘린더_넣기.ps1 이 자동으로 만드는 부분이에요. 직접 고치지 마세요 -->
+  <textarea hidden id="app-calendar">&lt;!DOCTYPE html>
+&lt;html lang="ko">
+&lt;head>
+&lt;meta charset="UTF-8">
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0">
+&lt;title>캘린더&lt;/title>
+&lt;link rel="preconnect" href="https://fonts.googleapis.com">
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+&lt;link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Gowun+Dodum&amp;family=Dancing+Script:wght@500;700&amp;display=swap" rel="stylesheet">
+&lt;style>
+:root{
+  --bg:#ffffff; --surface:#ffffff; --header:#ffffff; --text:#2d2d2b; --sub:#8b8a86;
+  --line:#ededeb; --hover:#f5f5f3; --cell-hover:#fafaf8; --sel:#f0f0ee;
+  --accent:#4f6f5c; --accent-hover:#3c5747; --on-accent:#ffffff;
+  --sun:#d9534f; --sat:#4a78a8; --hol:#d9534f; --today-bg:#f4f6f4; --shadow:rgba(0,0,0,.12);
+  --input:#ffffff; --danger-bg:#fcebea;
+  --serif:"Gowun Batang","Nanum Myeongjo","Batang",serif;
+  --script:"Dancing Script","Segoe Script","Brush Script MT",cursive;
+  color-scheme:light;
+}
+html[data-theme="dark"]{
+  --bg:#1a1a19; --surface:#1f1f1e; --header:#1f1f1e; --text:#e6e5e1; --sub:#9a9994;
+  --line:#33332f; --hover:#2a2a28; --cell-hover:#252523; --sel:#30302d;
+  --accent:#9cc3a8; --accent-hover:#b9d8c2; --on-accent:#132018;
+  --sun:#ff8a80; --sat:#8fb8e8; --hol:#ff8a80; --today-bg:#2a2d2a; --shadow:rgba(0,0,0,.6);
+  --input:#1f1f1e; --danger-bg:#3d2221;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--text);background:var(--surface);display:flex;flex-direction:column;font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover{background:var(--hover)}
+.ghost{border:none;padding:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:none}
+.ghost:hover{background:var(--hover)}
+/* 메인(index.html)으로 돌아가는 🏠 버튼: 링크지만 다른 동그란 버튼과 같은 모양 */
+a.home-btn{text-decoration:none;color:inherit;flex-shrink:0}
+.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+select{padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input)}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--header);border-bottom:1px solid var(--line)}
+.logo{font-family:var(--serif);font-size:21px;font-weight:700;margin-right:12px;white-space:nowrap;color:var(--text);letter-spacing:.02em}
+.label{font-family:var(--serif);font-size:20px;margin-left:8px;white-space:nowrap}
+header button{white-space:nowrap}
+.jump{position:relative}
+.jump-btn{border:none;background:none;padding:4px 10px;border-radius:8px;margin-left:2px}
+.jump-btn::after{content:" ▾";font-size:12px;color:var(--sub)}
+.jump-pop{position:absolute;top:calc(100% + 6px);left:0;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px var(--shadow);padding:12px;width:260px}
+.jump-pop[hidden]{display:none}
+.jump-year{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:10px;font-family:var(--serif)}
+.jump-pop .jump-year input{width:80px;text-align:center;border:none;border-bottom:1px solid var(--line);font-size:18px;font-family:var(--serif);background:none;outline:none;padding:2px}
+.jump-pop .jump-year input:focus{border-bottom-color:var(--accent)}
+.jump-months{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.jump-months button{padding:8px 0;border-radius:8px}
+.jump-months button.now{border-color:var(--accent);color:var(--accent)}
+.jump-months button.cur{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.spacer{flex:1}
+.layout{flex:1;display:flex;min-height:0}
+aside{width:260px;padding:16px;border-right:1px solid var(--line);background:var(--bg);overflow-y:auto;flex-shrink:0}
+aside.hidden{display:none}
+.add-btn{display:block;width:100%;padding:12px 18px;border-radius:24px;box-shadow:0 1px 3px var(--shadow);border:1px solid var(--line);margin-bottom:10px;font-size:14px;background:var(--surface)}
+.add-btn:hover{box-shadow:0 2px 6px var(--shadow)}
+.add-btn.spend-btn{color:var(--accent)}
+.add-btn.todo-btn{margin-bottom:22px}
+.mini-head{font-family:var(--serif);font-weight:700;margin-bottom:8px}
+.sp-item{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:6px;cursor:pointer}
+.sp-item:hover{background:var(--hover)}
+.sp-item .ti{flex:1;min-width:0;word-break:break-word}
+.sp-item .ti small{display:block;color:var(--sub);font-size:11px}
+.sp-item b{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sp-item .x{border:none;background:none;padding:0 4px;color:var(--sub);font-size:16px;line-height:1}
+.sp-item .x:hover{color:var(--sun);background:none}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;row-gap:2px}
+.mini .dow{color:var(--sub);padding:4px 0}
+.mini button{border:none;background:none;width:28px;height:28px;padding:0;border-radius:50%;margin:0 auto;font-size:11px}
+.mini button:hover{background:var(--hover)}
+.mini button.other{color:var(--sub);opacity:.5}
+.mini button.today{background:var(--accent);color:var(--on-accent)}
+.mini button.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.section{margin-top:24px}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--sub)}
+.check{display:flex;gap:4px;align-items:center;font-size:12px;font-weight:400;cursor:pointer}
+.todo-input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--input);outline:none}
+.todo-input:focus{border-color:var(--accent)}
+.hint{display:block;font-size:11px;color:var(--sub);margin:4px 2px 10px}
+.todo-item{display:flex;align-items:flex-start;gap:8px;padding:7px 6px;border-radius:6px}
+.todo-item:hover{background:var(--hover)}
+.todo-item .ti{flex:1;min-width:0;cursor:pointer;word-break:break-word}
+.todo-item .ti small{display:block;color:var(--sub);font-size:11px}
+.todo-item.done .ti{text-decoration:line-through;color:var(--sub)}
+.todo-item .x{border:none;background:none;padding:0 4px;color:var(--sub);font-size:16px;line-height:1}
+.todo-item .x:hover{color:var(--sun)}
+.cb{cursor:pointer;font-size:14px;margin-right:4px;user-select:none}
+.up-item{padding:8px 10px;border-left:4px solid;margin-bottom:8px;border-radius:6px;background:var(--surface);cursor:pointer}
+.up-item:hover{background:var(--hover)}
+.up-item small{display:block;color:var(--sub);font-size:12px;margin-top:2px}
+.empty{color:var(--sub);font-size:13px;padding:4px 2px}
+main{flex:1;display:flex;flex-direction:column;min-width:0;overflow-y:auto}
+.cal{flex:1;display:flex;flex-direction:column;min-height:640px}
+.banner{display:flex;align-items:stretch;gap:24px;padding:18px 20px 14px;flex-shrink:0}
+.banner-text{display:flex;flex-direction:column;justify-content:center;min-width:170px}
+.banner-text .en{font-family:var(--script);font-size:46px;font-weight:700;line-height:1;color:var(--ink)}
+.banner-text .ko{font-family:var(--serif);font-size:14px;color:var(--sub);margin-top:8px;padding-left:4px}
+.banner-art{flex:1;height:160px;border-radius:14px;overflow:hidden;min-width:0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.banner-art svg{width:100%;height:100%;display:block}
+/* ---- 그림 움직임: --d 한 번 도는 시간, --dl 시작 어긋남, --t 페이지가 열린 뒤 흐른 시간(다시 그려도 이어서 움직이게) ---- */
+.banner-art .a{animation-duration:var(--d,6s);animation-delay:calc(var(--dl,0s) - var(--t,0s));animation-iteration-count:infinite;animation-timing-function:ease-in-out;transform-box:fill-box;transform-origin:50% 50%}
+.banner-art .fall{animation-name:fall;animation-timing-function:linear}
+.banner-art .slide{animation-name:slide;animation-timing-function:linear}
+.banner-art .walk{animation-name:walk;animation-timing-function:linear}
+.banner-art .spin{animation-name:spin;animation-timing-function:linear}
+.banner-art .shoot{animation-name:shoot;animation-timing-function:linear}
+.banner-art .drift{animation-name:drift}
+.banner-art .twinkle{animation-name:twinkle}
+.banner-art .pulse{animation-name:pulse}
+.banner-art .flicker{animation-name:flicker}
+.banner-art .bob{animation-name:bob}
+.banner-art .rock{animation-name:rock}
+.banner-art .sway{animation-name:rock;transform-origin:50% 100%}
+.banner-art .leg{animation-name:rock;transform-origin:50% 0}
+.banner-art .tail{animation-name:rock;transform-origin:100% 100%}
+.banner-art .flap{animation-name:flap}
+.banner-art .float{animation-name:float}
+.banner-art .boat{animation-name:boat;transform-origin:50% 100%}
+.banner-art .dive{animation-name:dive}
+.banner-art .moon{animation-name:moon;animation-direction:alternate}
+.banner-art .rise{animation-name:rise;animation-direction:alternate}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(var(--dy))}}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(var(--dx))}}
+@keyframes walk{from{transform:translateX(var(--x0))}to{transform:translateX(var(--x1))}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shoot{0%{transform:translate(calc(var(--sx) * -1),calc(var(--sy) * -1));opacity:0}5%,22%{opacity:1}26%,100%{transform:translate(0,0);opacity:0}}
+@keyframes drift{0%,100%{transform:translateX(calc(var(--sx,8px) * -1))}50%{transform:translateX(var(--sx,8px))}}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes flicker{0%,100%{opacity:1}20%{opacity:.7}35%{opacity:.95}55%{opacity:.6}75%{opacity:.9}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--by,1.5px) * -1))}}
+@keyframes rock{0%,100%{transform:rotate(calc(var(--r,6deg) * -1))}50%{transform:rotate(var(--r,6deg))}}
+@keyframes flap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.25)}}
+@keyframes float{0%,100%{transform:translate(0,0)}25%{transform:translate(var(--fx),calc(var(--fy) * -1))}50%{transform:translate(calc(var(--fx) * 2),0)}75%{transform:translate(var(--fx),var(--fy))}}
+@keyframes boat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(3px) rotate(3deg)}}
+@keyframes dive{0%,30%,100%{transform:translateY(0)}45%,85%{transform:translateY(36px)}}
+@keyframes moon{0%{transform:translate(calc(var(--mx) * -1),var(--my))}50%{transform:translate(0,0)}100%{transform:translate(var(--mx),var(--my))}}
+@keyframes rise{from{transform:translateY(var(--my))}to{transform:translateY(0)}}
+@media (prefers-reduced-motion:reduce){.banner-art .a{animation:none}}
+@media (max-width:720px){.banner{flex-direction:column;gap:8px}.banner-art{flex:none;height:120px}.banner-text .en{font-size:36px}}
+.spend{font-size:11px;color:var(--accent);padding:0 2px 2px;cursor:copy;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;font-variant-numeric:tabular-nums}
+.summary{flex-shrink:0;display:flex;flex-wrap:wrap;gap:16px;padding:16px;border-top:1px solid var(--line);background:var(--bg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:240px}
+.card h3{font-family:var(--serif);font-size:14px;font-weight:700;color:var(--text);margin-bottom:10px}
+.sum-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.sum-table th,.sum-table td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.sum-table th{font-size:12px;color:var(--sub);font-weight:400}
+.sum-table td.amt,.sum-table th.amt{text-align:right}
+.sum-table tfoot td{font-weight:600;border-bottom:none}
+.week-total{font-size:24px;font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
+.week-range{font-size:12px;color:var(--sub);margin-top:4px}
+.dow-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+.dow-row>div{padding:8px;text-align:center}
+.dow-row .sun,.dow-row .hol{color:var(--sun)}
+.dow-row .sat{color:var(--sat)}
+.dow-row .big{font-size:20px;color:var(--text);margin-top:2px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);min-height:0}
+.cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;min-width:0}
+.cell:nth-child(7n){border-right:none}
+.cell:hover{background:var(--cell-hover)}
+.cell.other .num{color:var(--sub);opacity:.6}
+.num{font-size:12px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;margin:0 0 2px 2px;flex-shrink:0}
+.num.sun,.num.hol{color:var(--sun)}
+.num.sat{color:var(--sat)}
+.num.today{background:var(--accent);color:var(--on-accent)}
+.hol-name{font-size:11px;color:var(--hol);padding:0 4px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+.chip{color:#fff;font-size:12px;padding:2px 6px;border-radius:4px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0;cursor:pointer}
+.chip:hover{filter:brightness(.92)}
+.chip.done{opacity:.55;text-decoration:line-through}
+/* 날짜 칸의 ToDo 메모 개수 (완료/전체) */
+.memo-badge{font-size:11px;color:var(--sub);margin-bottom:2px;white-space:nowrap;flex-shrink:0}
+.memo-badge.all-done{color:var(--accent)}
+/* 주간 보기: 메모 할 일 한 줄씩 */
+.memo-line{display:flex;gap:4px;font-size:12px;padding:1px 2px;margin-bottom:2px;flex-shrink:0;min-width:0}
+.memo-line .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.memo-line .cb{cursor:pointer}
+.memo-line.done .t{text-decoration:line-through;color:var(--sub)}
+.chip .cb{color:#fff;margin-right:3px}
+.more{font-size:12px;color:var(--sub);padding:2px 6px;border-radius:4px;flex-shrink:0}
+.more:hover{background:var(--hover)}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:10}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);color:var(--text);width:440px;max-width:94vw;border-radius:12px;box-shadow:0 8px 24px var(--shadow);padding:20px 24px}
+.modal h2{font-family:var(--serif);font-size:19px;font-weight:700;margin-bottom:16px;color:var(--accent)}
+/* ToDo 팝업: 메모 페이지(memo.html)를 창 안에 띄움 */
+.todo-modal{position:relative;width:520px;height:min(640px,88vh);padding:0;overflow:hidden;display:flex;flex-direction:column}
+.todo-modal iframe{flex:1;width:100%;border:0;background:var(--surface)}
+.todo-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:50%;border:none;background:none;color:var(--sub);font-size:18px;cursor:pointer;z-index:1}
+.todo-close:hover{background:var(--hover);color:var(--text)}
+.field{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.ic{width:20px;color:var(--sub);text-align:center;flex-shrink:0}
+input[type=text],input[type=date],input[type=time],input[type=number],textarea{border:none;border-bottom:1px solid var(--line);padding:6px 2px;outline:none;background:none}
+input[type=text],input[type=number],textarea{width:100%}
+.cat-picks{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px 30px}
+.cat-picks button{padding:3px 10px;border-radius:14px;font-size:12px}
+.cat-picks button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+input:focus,textarea:focus{border-bottom-color:var(--accent)}
+.times{display:flex;gap:8px;align-items:center;flex:1}
+.allday{display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer}
+textarea{resize:vertical;min-height:60px}
+.colors{display:flex;gap:8px;flex-wrap:wrap}
+.colors button{width:24px;height:24px;border-radius:50%;border:2px solid transparent;padding:0}
+.colors button.on{border-color:var(--text);box-shadow:inset 0 0 0 2px var(--surface)}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.actions .del{margin-right:auto;color:var(--sun);border-color:transparent}
+.actions .del:hover{background:var(--danger-bg)}
+@media (max-width:720px){aside{display:none}}
+&lt;/style>
+&lt;/head>
+&lt;body>
+&lt;header>
+  &lt;button class="ghost" id="menuBtn" title="메뉴">☰&lt;/button>
+  &lt;div class="logo">캘린더&lt;/div>
+  &lt;button id="todayBtn">오늘&lt;/button>
+  &lt;button class="ghost" id="prevBtn" title="이전">‹&lt;/button>
+  &lt;button class="ghost" id="nextBtn" title="다음">›&lt;/button>
+  &lt;div class="jump">
+    &lt;button class="label jump-btn" id="label" title="년도·월로 바로 이동">&lt;/button>
+    &lt;div class="jump-pop" id="jumpPop" hidden>
+      &lt;div class="jump-year">
+        &lt;button class="ghost" id="jyPrev" title="이전 해">‹&lt;/button>
+        &lt;input type="number" id="jyInput" min="1900" max="2100" aria-label="년도">
+        &lt;span>년&lt;/span>
+        &lt;button class="ghost" id="jyNext" title="다음 해">›&lt;/button>
+      &lt;/div>
+      &lt;div class="jump-months" id="jumpMonths">&lt;/div>
+    &lt;/div>
+  &lt;/div>
+  &lt;div class="spacer">&lt;/div>
+  &lt;a class="ghost home-btn" href="index.html" title="메인으로 돌아가기" aria-label="메인으로 돌아가기">🏠&lt;/a>
+  &lt;button class="ghost" id="themeBtn" title="다크 모드 전환">🌙&lt;/button>
+  &lt;select id="viewSel">
+    &lt;option value="month">월&lt;/option>
+    &lt;option value="week">주&lt;/option>
+  &lt;/select>
+  &lt;button class="primary" id="createBtn">+ 만들기&lt;/button>
+&lt;/header>
+
+&lt;div class="layout">
+  &lt;aside id="side">
+    &lt;button class="add-btn" id="sideAdd">+ 일정 추가&lt;/button>
+    &lt;button class="add-btn spend-btn" id="sideSpend">+ 지출 추가&lt;/button>
+    &lt;button class="add-btn todo-btn" id="todoBtn" title="오늘의 할 일 메모 열기">📝 ToDo&lt;/button>
+    &lt;div class="mini-head" id="miniLabel">&lt;/div>
+    &lt;div class="mini" id="mini">&lt;/div>
+
+    &lt;div class="section">
+      &lt;div class="sec-head">
+        &lt;span id="todoHead">할 일&lt;/span>
+        &lt;label class="check">&lt;input type="checkbox" id="showDone"> 완료 보기&lt;/label>
+      &lt;/div>
+      &lt;input type="text" class="todo-input" id="todoInput" placeholder="할 일 입력 후 Enter" maxlength="100">
+      &lt;small class="hint" id="todoDate">&lt;/small>
+      &lt;div id="todoList">&lt;/div>
+    &lt;/div>
+
+    &lt;div class="section">
+      &lt;div class="sec-head">&lt;span>다가오는 일정&lt;/span>&lt;/div>
+      &lt;div id="upcoming">&lt;/div>
+    &lt;/div>
+
+    &lt;div class="section">
+      &lt;div class="sec-head">&lt;span id="spendHead">이 달 지출&lt;/span>&lt;/div>
+      &lt;div id="spendList">&lt;/div>
+    &lt;/div>
+  &lt;/aside>
+  &lt;main>
+    &lt;div class="cal" id="main">&lt;/div>
+    &lt;section class="summary" id="spendSummary">&lt;/section>
+  &lt;/main>
+&lt;/div>
+
+&lt;div class="modal-bg" id="modal">
+  &lt;div class="modal" role="dialog" aria-modal="true">
+    &lt;h2 id="mTitle">일정 추가&lt;/h2>
+    &lt;div class="field">
+      &lt;span class="ic">✎&lt;/span>
+      &lt;input type="text" id="fTitle" placeholder="제목 추가" maxlength="100">
+    &lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">🕘&lt;/span>
+      &lt;input type="date" id="fDate">
+      &lt;label class="allday">&lt;input type="checkbox" id="fAllDay"> 종일&lt;/label>
+    &lt;/div>
+    &lt;div class="field" id="timeRow">
+      &lt;span class="ic">&lt;/span>
+      &lt;div class="times">
+        &lt;input type="time" id="fStart">
+        &lt;span>–&lt;/span>
+        &lt;input type="time" id="fEnd">
+      &lt;/div>
+    &lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">☑&lt;/span>
+      &lt;label class="allday">&lt;input type="checkbox" id="fTodo"> 할 일로 표시&lt;/label>
+    &lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">≡&lt;/span>
+      &lt;textarea id="fDesc" placeholder="설명 추가">&lt;/textarea>
+    &lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">●&lt;/span>
+      &lt;div class="colors" id="colors">&lt;/div>
+    &lt;/div>
+    &lt;div class="actions">
+      &lt;button class="del" id="fDel" hidden>삭제&lt;/button>
+      &lt;button id="fCancel">취소&lt;/button>
+      &lt;button class="primary" id="fSave">저장&lt;/button>
+    &lt;/div>
+  &lt;/div>
+&lt;/div>
+
+&lt;div class="modal-bg" id="todoModal">
+  &lt;div class="modal todo-modal" role="dialog" aria-label="할 일 메모">
+    &lt;button class="todo-close" id="todoClose" title="닫기 (Esc)" aria-label="닫기">✕&lt;/button>
+    &lt;iframe id="todoFrame" title="할 일 메모">&lt;/iframe>
+  &lt;/div>
+&lt;/div>
+
+&lt;div class="modal-bg" id="spendModal">
+  &lt;div class="modal" role="dialog" aria-modal="true">
+    &lt;h2 id="sTitle">지출 추가&lt;/h2>
+    &lt;div class="field">
+      &lt;span class="ic">✎&lt;/span>
+      &lt;input type="text" id="sItem" placeholder="항목 (예: 학식)" maxlength="50">
+    &lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">🗓&lt;/span>
+      &lt;input type="date" id="sDate">
+    &lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">#&lt;/span>
+      &lt;input type="text" id="sCat" placeholder="분류 (예: 식비)" maxlength="20">
+    &lt;/div>
+    &lt;div class="cat-picks" id="catPicks">&lt;/div>
+    &lt;div class="field">
+      &lt;span class="ic">₩&lt;/span>
+      &lt;input type="number" id="sAmount" placeholder="금액 (원)" min="1" step="1" inputmode="numeric">
+    &lt;/div>
+    &lt;div class="actions">
+      &lt;button class="del" id="sDel" hidden>삭제&lt;/button>
+      &lt;button id="sCancel">취소&lt;/button>
+      &lt;button class="primary" id="sSave">저장&lt;/button>
+    &lt;/div>
+  &lt;/div>
+&lt;/div>
+
+&lt;!-- 그림에 쓰는 수채화 느낌 필터 -->
+&lt;svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  &lt;defs>
+    &lt;filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      &lt;feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise"/>
+      &lt;feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    &lt;/filter>
+    &lt;filter id="grain" x="0" y="0" width="100%" height="100%">
+      &lt;feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      &lt;feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.16 0"/>
+    &lt;/filter>
+    &lt;filter id="soft" x="-20%" y="-60%" width="140%" height="220%">
+      &lt;feGaussianBlur stdDeviation="10"/>
+    &lt;/filter>
+  &lt;/defs>
+&lt;/svg>
+
+&lt;script>
+const DOW = ['일','월','화','수','목','금','토'];
+const COLORS = ['#2e7d32','#43a047','#00897b','#7cb342','#f9a825','#ef6c00','#c62828','#5c6bc0'];
+const KEY = 'simple-calendar-events';
+const THEME_KEY = 'simple-calendar-theme';
+
+/* 대한민국 공휴일 (2026~2027, 관공서 공휴일 기준 / 대체공휴일 포함) */
+const HOLIDAY_DATA = {
+  2026: [
+    ['01-01','신정'],['02-16','설날 연휴'],['02-17','설날'],['02-18','설날 연휴'],
+    ['03-01','삼일절'],['03-02','대체공휴일'],['05-01','노동절'],['05-05','어린이날'],
+    ['05-24','부처님오신날'],['05-25','대체공휴일'],['06-03','지방선거일'],['06-06','현충일'],
+    ['07-17','제헌절'],['08-15','광복절'],['08-17','대체공휴일'],
+    ['09-24','추석 연휴'],['09-25','추석'],['09-26','추석 연휴'],
+    ['10-03','개천절'],['10-05','대체공휴일'],['10-09','한글날'],['12-25','성탄절']
+  ],
+  2027: [
+    ['01-01','신정'],['02-06','설날 연휴'],['02-07','설날'],['02-08','설날 연휴'],['02-09','대체공휴일'],
+    ['03-01','삼일절'],['05-01','노동절'],['05-03','대체공휴일'],['05-05','어린이날'],['05-13','부처님오신날'],
+    ['06-06','현충일'],['07-17','제헌절'],['07-19','대체공휴일'],['08-15','광복절'],['08-16','대체공휴일'],
+    ['09-14','추석 연휴'],['09-15','추석'],['09-16','추석 연휴'],
+    ['10-03','개천절'],['10-04','대체공휴일'],['10-09','한글날'],['10-11','대체공휴일'],
+    ['12-25','성탄절'],['12-27','대체공휴일']
+  ]
+};
+/* 지출 데이터 (입력/지출내역.csv 에서 가져옴) — 처음 열 때의 기본값.
+   이후 추가·수정·삭제한 내역은 브라우저(localStorage)에 저장됩니다. */
+const SPEND_KEY = 'simple-calendar-spending';
+const DEFAULT_CATS = ['식비','교통','학습','생활','쇼핑','문화','기타'];
+const SPENDING_SEED = [
+  { date:'2026-11-02', item:'학식',       cat:'식비', amount:5500 },
+  { date:'2026-11-03', item:'교재',       cat:'학습', amount:18000 },
+  { date:'2026-11-04', item:'버스',       cat:'교통', amount:1500 },
+  { date:'2026-11-05', item:'카페',       cat:'식비', amount:4800 },
+  { date:'2026-11-06', item:'USB 메모리', cat:'학습', amount:12000 }
+];
+let spending = loadSpending();
+let editingSpendId = null;
+function loadSpending(){
+  try {
+    const s = JSON.parse(localStorage.getItem(SPEND_KEY));
+    if (Array.isArray(s)) return s;
+  } catch(e){}
+  return SPENDING_SEED.map((s, i) => Object.assign({ id: 'seed' + i }, s));
+}
+function persistSpending(){
+  try { localStorage.setItem(SPEND_KEY, JSON.stringify(spending)); } catch(e){}
+}
+function won(n){ return n.toLocaleString('ko-KR') + '원'; }
+function spendOn(ds){ return spending.filter(s => s.date === ds); }
+function spendHtml(ds){
+  const list = spendOn(ds);
+  if (!list.length) return '';
+  const total = list.reduce((a, s) => a + s.amount, 0);
+  const tip = list.map(s => `${s.item} (${s.cat}) ${won(s.amount)}`).join('\n') + '\n— 클릭하면 이 날짜에 지출 추가';
+  return `&lt;div class="spend" data-spend-date="${ds}" title="${esc(tip)}">${won(total)}&lt;/div>`;
+}
+
+/* ---------- 달마다 바뀌는 그림 (자연 · 숲 · 지구 · 우주) ---------- */
+const MONTH_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTH_INK = ['#34417a','#5b7fa6','#5f8f50','#d07a90','#7a9a3a','#3f7a5a','#3c86a8','#4a3f7a','#b8892f','#c8622e','#9a6b3a','#2f4a6e'];
+const AW = 900, AH = 180;
+function rand(seed){ let s = (seed * 9301 + 49297) % 233280 + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function n1(v){ return Math.round(v * 10) / 10; }
+function pick(r, arr){ return arr[Math.floor(r() * arr.length)]; }
+function frame(bg, body, top){
+  return `&lt;svg viewBox="0 0 ${AW} ${AH}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+    bg + `&lt;g filter="url(#wob)">${body}&lt;/g>` + (top || '') +
+    `&lt;rect width="${AW}" height="${AH}" filter="url(#grain)"/>&lt;/svg>`;
+}
+function sky(id, c1, c2){
+  return `&lt;defs>&lt;linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">&lt;stop offset="0" stop-color="${c1}"/>&lt;stop offset="1" stop-color="${c2}"/>&lt;/linearGradient>&lt;/defs>` +
+         `&lt;rect width="${AW}" height="${AH}" fill="url(#${id})"/>`;
+}
+function flat(c){ return `&lt;rect width="${AW}" height="${AH}" fill="${c}"/>`; }
+function starField(seed, count, color, maxY){
+  const r = rand(seed); let h = '';
+  for (let i = 0; i &lt; count; i++){
+    const x = n1(r() * AW), y = n1(r() * maxY);
+    if (r() > 0.9){
+      const s = n1(3 + r() * 3), q = n1(s * .25);
+      h += `&lt;path d="M${x} ${n1(y-s)}L${n1(x+q)} ${n1(y-q)}L${n1(x+s)} ${y}L${n1(x+q)} ${n1(y+q)}L${x} ${n1(y+s)}L${n1(x-q)} ${n1(y+q)}L${n1(x-s)} ${y}L${n1(x-q)} ${n1(y-q)}Z" fill="${color}"/>`;
+    } else {
+      h += `&lt;circle cx="${x}" cy="${y}" r="${n1(.5 + r() * 1.3)}" fill="${color}" opacity="${n1(.45 + r() * .55)}"/>`;
+    }
+  }
+  return h;
+}
+function dots(seed, count, color, rMin, rMax, yMin, yMax, op){
+  const r = rand(seed); let h = '';
+  for (let i = 0; i &lt; count; i++)
+    h += `&lt;circle cx="${n1(r()*AW)}" cy="${n1(yMin + r()*(yMax-yMin))}" r="${n1(rMin + r()*(rMax-rMin))}" fill="${color}" opacity="${op || .85}"/>`;
+  return h;
+}
+function pine(x, base, h, c, snow){
+  const w = h * .42, t = v => n1(base - h * v), X = d => n1(x + d);
+  let p = `&lt;rect x="${X(-h*.03)}" y="${t(.16)}" width="${n1(h*.06)}" height="${n1(h*.16)}" fill="#6b4f3a"/>` +
+    `&lt;path d="M${n1(x)} ${t(1)}L${X(w*.55)} ${t(.6)}L${X(-w*.55)} ${t(.6)}Z` +
+    `M${n1(x)} ${t(.82)}L${X(w*.78)} ${t(.38)}L${X(-w*.78)} ${t(.38)}Z` +
+    `M${n1(x)} ${t(.62)}L${X(w)} ${t(.14)}L${X(-w)} ${t(.14)}Z" fill="${c}"/>`;
+  if (snow) p += `&lt;path d="M${n1(x)} ${t(1)}L${X(w*.19)} ${t(.86)}L${X(-w*.19)} ${t(.86)}Z` +
+    `M${n1(x)} ${t(.82)}L${X(w*.21)} ${t(.7)}L${X(-w*.21)} ${t(.7)}Z` +
+    `M${n1(x)} ${t(.62)}L${X(w*.25)} ${t(.5)}L${X(-w*.25)} ${t(.5)}Z" fill="#f7f9fc"/>`;
+  return p;
+}
+function pineRow(seed, c, base, hMin, hMax, step){
+  const r = rand(seed); let h = '';
+  for (let x = -10; x &lt; AW + 20; x += step * (.7 + r() * .6)) h += pine(n1(x), base, hMin + r() * (hMax - hMin), c);
+  return h;
+}
+function roundTree(r, x, base, h, cols){
+  let p = `&lt;path d="M${x-4} ${base}L${x-2} ${n1(base-h*.55)}L${x+2} ${n1(base-h*.55)}L${x+4} ${base}Z" fill="#7a5040"/>`;
+  const cy = base - h * .66;
+  for (let i = 0; i &lt; 8; i++)
+    p += `&lt;circle cx="${n1(x + (r()-.5) * h * .5)}" cy="${n1(cy + (r()-.5) * h * .4)}" r="${n1(h * (.15 + r() * .1))}" fill="${pick(r, cols)}" opacity=".92"/>`;
+  return p;
+}
+function leaf(x, y, s, rot, c){
+  return `&lt;g transform="translate(${n1(x)} ${n1(y)}) rotate(${Math.round(rot)}) scale(${n1(s)})">` +
+    `&lt;path d="M0 -10C7 -6 7 5 0 10C-7 5 -7 -6 0 -10Z" fill="${c}"/>&lt;path d="M0 -9V12" stroke="rgba(60,40,20,.35)" stroke-width="1" fill="none"/>&lt;/g>`;
+}
+function maple(x, y, s, rot, c){
+  return `&lt;g transform="translate(${n1(x)} ${n1(y)}) rotate(${Math.round(rot)}) scale(${n1(s)})">` +
+    `&lt;path d="M0 -12L3 -5L9 -7L6 0L11 3L4 4L3 10L0 6L-3 10L-4 4L-11 3L-6 0L-9 -7L-3 -5Z" fill="${c}"/>&lt;path d="M0 -8V15" stroke="rgba(60,40,20,.35)" stroke-width="1" fill="none"/>&lt;/g>`;
+}
+function flower(x, y, r, c, center){
+  let p = '';
+  for (let i = 0; i &lt; 5; i++){
+    const a = i * Math.PI * 2 / 5;
+    p += `&lt;circle cx="${n1(x + Math.cos(a) * r)}" cy="${n1(y + Math.sin(a) * r)}" r="${n1(r * .85)}" fill="${c}"/>`;
+  }
+  return p + `&lt;circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r * .6)}" fill="${center}"/>`;
+}
+function cloud(x, y, s, c){
+  return `&lt;g fill="${c}" transform="translate(${x} ${y}) scale(${s})">&lt;ellipse cx="0" cy="6" rx="38" ry="10"/>&lt;circle cx="-14" cy="0" r="12"/>&lt;circle cx="6" cy="-6" r="16"/>&lt;circle cx="22" cy="2" r="10"/>&lt;/g>`;
+}
+function wave(y, amp, len, color, phase){
+  let d = `M${-phase} ${y}`;
+  for (let x = -phase; x &lt; AW + len; x += len) d += `q${len/4} ${-amp} ${len/2} 0t${len/2} 0`;
+  return `&lt;path d="${d}V${AH}H${-phase}Z" fill="${color}"/>`;
+}
+
+/* ---------- 그림 움직임 도우미 (위 CSS의 .a 규칙과 짝) ----------
+   frame(bg, body, top) 중 body는 수채화 필터가 걸려 있어 움직이면 무거우므로,
+   움직이는 것은 bg(뒤쪽) 또는 top(앞쪽)에 넣는다. */
+function A(cls, vars, inner){
+  const st = Object.entries(vars || {}).map(([k, v]) => `--${k}:${v}`).join(';');
+  return `&lt;g class="a ${cls}"${st ? ` style="${st}"` : ''}>${inner}&lt;/g>`;
+}
+/* 같은 그림을 h만큼 위에 하나 더 붙여 끝없이 떨어지게 */
+function fallLoop(content, h, dur, dl){
+  return A('fall', { dy: h + 'px', d: dur + 's', dl: (dl || 0) + 's' },
+    content + `&lt;g transform="translate(0 ${-h})">${content}&lt;/g>`);
+}
+function snowfall(seed, count, rMin, rMax, dur){
+  return A('drift', { d: '7s', sx: '10px', dl: -(seed % 7) + 's' },
+    fallLoop(dots(seed, count, '#ffffff', rMin, rMax, 0, AH, .9), AH, dur));
+}
+function twinkles(seed, count, color, maxY){
+  let h = '';
+  for (let k = 0; k &lt; 3; k++)
+    h += A('twinkle', { d: n1(2.2 + k * .9) + 's', dl: n1(-k * .7) + 's' }, starField(seed + k, Math.ceil(count / 3), color, maxY));
+  return h;
+}
+/* 옆으로 끝없이 흐르는 물결 */
+function waveLoop(y, amp, len, color, dur, rev){
+  let d = `M${-2 * len} ${y}`;
+  for (let x = -2 * len; x &lt; AW + len; x += len) d += `q${len/4} ${-amp} ${len/2} 0t${len/2} 0`;
+  return A('slide', { d: dur + 's', dx: (rev ? -len : len) + 'px' }, `&lt;path d="${d}V${AH}H${-2 * len}Z" fill="${color}"/>`);
+}
+
+const ART = [
+  /* 1월 · 우주에서 본 지구 — 별이 반짝이고 혜성이 지나감 */
+  () => frame(flat('#141a35') +
+      `&lt;ellipse cx="300" cy="60" rx="260" ry="40" fill="#6b5fb0" opacity=".25" filter="url(#soft)"/>` +
+      twinkles(125, 60, '#ffffff', 180) +
+      A('shoot', { d: '12s', dl: '-2s', sx: '330px', sy: '110px' },
+        `&lt;defs>&lt;linearGradient id="comet" gradientUnits="userSpaceOnUse" x1="160" y1="92" x2="250" y2="122">&lt;stop offset="0" stop-color="#bfe3ff" stop-opacity="0"/>&lt;stop offset="1" stop-color="#e8f6ff"/>&lt;/linearGradient>&lt;/defs>` +
+        `&lt;path d="M160 92L250 122" stroke="url(#comet)" stroke-width="4" stroke-linecap="round"/>&lt;circle cx="250" cy="122" r="3.5" fill="#f2fbff"/>`),
+    starField(121, 140, '#ffffff', 180) +
+    `&lt;defs>&lt;clipPath id="earthClip">&lt;circle cx="450" cy="92" r="52"/>&lt;/clipPath>` +
+    `&lt;radialGradient id="earthShade" cx=".35" cy=".35" r=".75">&lt;stop offset="0" stop-color="#fff" stop-opacity=".25"/>&lt;stop offset=".6" stop-color="#000" stop-opacity="0"/>&lt;stop offset="1" stop-color="#000" stop-opacity=".4"/>&lt;/radialGradient>&lt;/defs>` +
+    `&lt;circle cx="450" cy="92" r="62" fill="#7fc4ff" opacity=".15"/>&lt;circle cx="450" cy="92" r="52" fill="#3e7fc8"/>` +
+    `&lt;g clip-path="url(#earthClip)" fill="#6db36a">&lt;path d="M405 60Q425 45 445 58Q460 70 448 85Q430 92 420 110Q404 100 402 82Q398 70 405 60Z"/>&lt;path d="M465 95Q490 88 500 105Q495 130 470 138Q458 120 465 95Z"/>&lt;path d="M470 50Q490 48 495 62Q482 70 468 62Z"/>&lt;/g>` +
+    `&lt;g clip-path="url(#earthClip)" fill="#fff" opacity=".7">&lt;ellipse cx="430" cy="72" rx="18" ry="4"/>&lt;ellipse cx="480" cy="118" rx="14" ry="3"/>&lt;ellipse cx="455" cy="44" rx="20" ry="4"/>&lt;/g>` +
+    `&lt;circle cx="450" cy="92" r="52" fill="url(#earthShade)"/>` +
+    `&lt;ellipse cx="760" cy="58" rx="42" ry="10" fill="none" stroke="#f1d2a0" stroke-width="3" transform="rotate(-15 760 58)"/>` +
+    `&lt;circle cx="760" cy="58" r="22" fill="#e2a35c"/>&lt;path d="M741 52H779M739 62H781" stroke="#c98545" stroke-width="2.5" opacity=".6"/>` +
+    `&lt;path d="M718 58A42 10 0 0 0 802 58" fill="none" stroke="#f1d2a0" stroke-width="3" transform="rotate(-15 760 58)"/>` +
+    `&lt;circle cx="140" cy="50" r="15" fill="#dcd8cf"/>&lt;circle cx="135" cy="46" r="3" fill="#c4bfb4"/>&lt;circle cx="146" cy="55" r="2.2" fill="#c4bfb4"/>` +
+    `&lt;circle cx="625" cy="140" r="8" fill="#8fb3e8"/>`),
+
+  /* 2월 · 자작나무 숲과 여우 — 여우가 걸어가고 눈이 내림 */
+  () => {
+    const r = rand(21); let birch = '';
+    for (const x of [70, 135, 215, 300, 610, 690, 770, 845]){
+      birch += `&lt;rect x="${x}" y="0" width="9" height="170" fill="#f7f5ef" stroke="#cfc9bc" stroke-width=".6"/>`;
+      for (let k = 0; k &lt; 6; k++) birch += `&lt;rect x="${x + (r() > .5 ? 0 : 4)}" y="${n1(10 + r() * 150)}" width="${n1(3 + r() * 3)}" height="2" fill="#3e3a36"/>`;
+      birch += `&lt;path d="M${x+9} ${n1(40 + r()*40)}l${n1(14 + r()*10)} -${n1(10 + r()*10)}" stroke="#8a8378" stroke-width="1.5"/>`;
+    }
+    const leg = (x, y, dl) => A('leg', { d: '.8s', dl: dl + 's', r: '22deg' },
+      `&lt;path d="M${x} ${y}v8" stroke="#4a3022" stroke-width="3.5" stroke-linecap="round"/>`);
+    const fox = A('walk', { d: '36s', dl: '-12s', x0: '-560px', x1: '560px' },
+      `&lt;g filter="url(#wob)">` + A('bob', { d: '.4s', by: '1.2px' },
+        `&lt;g transform="translate(455 158)">` +
+          leg(-26, -4, 0) + leg(-16, -3, -.4) + leg(-2, -4, 0) + leg(6, -5, -.4) +
+          A('tail', { d: '1.6s', r: '8deg' },
+            `&lt;path d="M-30 -6Q-58 -8 -66 -28Q-48 -22 -32 -14Z" fill="#d9773a"/>&lt;path d="M-66 -28Q-63 -18 -55 -15Q-60 -23 -66 -28Z" fill="#fff"/>`) +
+          `&lt;ellipse cx="-12" cy="-14" rx="23" ry="12" fill="#d9773a"/>` +
+          `&lt;path d="M4 -20L24 -34L20 -16L32 -11L8 -6Z" fill="#d9773a"/>&lt;path d="M9 -28L13 -40L18 -29Z" fill="#a9552a"/>` +
+          `&lt;path d="M20 -16L32 -11L18 -9Z" fill="#fff"/>&lt;circle cx="18" cy="-22" r="1.6" fill="#2b2b2b"/>` +
+        `&lt;/g>`) + `&lt;/g>`);
+    return frame(flat('#e3ecf4'),
+      `&lt;path d="M0 120Q220 90 450 118T900 108V180H0Z" fill="#d2deea"/>` + birch +
+      `&lt;path d="M0 155Q300 138 600 158T900 150V180H0Z" fill="#fbfcfe"/>`,
+      snowfall(22, 40, .8, 1.8, 18) + fox + snowfall(24, 35, 1.6, 2.8, 11));
+  },
+
+  /* 3월 · 봄비와 새싹 — 비가 내리고 새싹이 흔들림 */
+  () => {
+    const r = rand(31); let rain = '', sprouts = '';
+    for (let i = 0; i &lt; 90; i++){
+      const x = n1(r() * AW), y = n1(40 + r() * 90);
+      rain += `&lt;path d="M${x} ${y}l-3 9" stroke="#a9bfd1" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+    for (let x = 25; x &lt; AW; x += 40 + r() * 20){
+      const h = 18 + r() * 24, top = n1(148 - h), X = n1(x);
+      const s = `&lt;path d="M${X} 150Q${n1(x+4)} ${n1(148-h/2)} ${X} ${top}" stroke="#6a9a50" stroke-width="2.5" fill="none"/>` +
+        `&lt;ellipse cx="${n1(x-7)}" cy="${n1(top+5)}" rx="7" ry="3.5" fill="#86b96d" transform="rotate(-25 ${n1(x-7)} ${n1(top+5)})"/>` +
+        `&lt;ellipse cx="${n1(x+7)}" cy="${n1(top+3)}" rx="7" ry="3.5" fill="#86b96d" transform="rotate(25 ${n1(x+7)} ${n1(top+3)})"/>` +
+        (r() > .65 ? `&lt;circle cx="${X}" cy="${top}" r="4" fill="${pick(r, ['#f2a7b5', '#f6d06b', '#c9b3e6'])}"/>` : '');
+      sprouts += A('sway', { d: n1(2.6 + r() * 1.6) + 's', dl: n1(-r() * 3) + 's', r: '5deg' }, s);
+    }
+    return frame(flat('#f7f2e6') +
+        A('drift', { d: '20s', sx: '30px' }, cloud(150, 32, 1, '#e7e1d3')) +
+        A('drift', { d: '26s', sx: '40px', dl: '-9s' }, cloud(500, 24, 1.3, '#e7e1d3')) +
+        A('drift', { d: '22s', sx: '30px', dl: '-15s' }, cloud(790, 40, .9, '#e7e1d3')),
+      `&lt;path d="M0 148Q450 136 900 150V180H0Z" fill="#a9805f"/>` + dots(32, 40, '#8a6648', 1, 2, 155, 178, .7),
+      `&lt;defs>&lt;clipPath id="rainClip">&lt;rect x="0" y="30" width="${AW}" height="112"/>&lt;/clipPath>&lt;/defs>` +
+      `&lt;g clip-path="url(#rainClip)">${fallLoop(rain, 90, 1.2)}&lt;/g>` + sprouts);
+  },
+
+  /* 4월 · 벚꽃 나무 — 꽃잎이 흩날림 */
+  () => {
+    const r = rand(41);
+    const pinks = ['#f4b6c2', '#f7cdd6', '#ee9fb2', '#fbe0e6'];
+    function blossom(cx, cy, rx, ry, n){
+      let p = `&lt;path d="M${cx-8} 174Q${cx-4} ${cy+40} ${cx} ${cy+12}M${cx-2} ${cy+34}Q${cx-30} ${cy+18} ${cx-62} ${cy+6}M${cx} ${cy+28}Q${cx+30} ${cy+12} ${cx+56} ${cy}" stroke="#7a5a48" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+      for (let i = 0; i &lt; n; i++){
+        const a = r() * Math.PI * 2, d = Math.sqrt(r());
+        p += `&lt;circle cx="${n1(cx + Math.cos(a) * rx * d)}" cy="${n1(cy + Math.sin(a) * ry * d)}" r="${n1(8 + r() * 13)}" fill="${pick(r, pinks)}" opacity=".85"/>`;
+      }
+      return p;
+    }
+    let petals = '';
+    for (let i = 0; i &lt; 45; i++){
+      const x = n1(r() * AW), y = n1(r() * AH);
+      petals += A('spin', { d: n1(3 + r() * 4) + 's' },
+        `&lt;ellipse cx="${x}" cy="${y}" rx="3.2" ry="1.8" fill="${pick(r, pinks)}" transform="rotate(${Math.round(r()*180)} ${x} ${y})"/>`);
+    }
+    return frame(flat('#fcf1f2'),
+      `&lt;path d="M0 160Q450 144 900 162V180H0Z" fill="#d6e6c4"/>` +
+      blossom(130, 95, 80, 32, 50) + blossom(770, 92, 85, 34, 55) + blossom(450, 70, 145, 50, 120),
+      A('drift', { d: '6s', sx: '18px' }, fallLoop(petals, AH, 16)));
+  },
+
+  /* 5월 · 들꽃 초원과 나비 — 나비가 날갯짓하며 날아다님 */
+  () => {
+    const r = rand(51); let fl = '', bf = '';
+    for (let i = 0; i &lt; 80; i++){
+      const x = r() * AW, y = 122 + r() * 50;
+      fl += `&lt;path d="M${n1(x)} ${n1(y)}v14" stroke="#6f9a4f" stroke-width="1.5"/>` +
+        flower(x, y, 2.5 + r() * 3, pick(r, ['#ffffff', '#f6d36b', '#c7b2ea', '#f4a28c']), pick(r, ['#f4c84a', '#e08a3c']));
+    }
+    for (const [x, y, rot, c, fx, fy, d] of [[230, 60, -15, '#f3a95c', 40, 14, 7], [560, 45, 12, '#8fb6e8', -35, 12, 8], [700, 85, -5, '#f2c94c', 30, 16, 6]])
+      bf += A('float', { d: d + 's', fx: fx + 'px', fy: fy + 'px' },
+        `&lt;g transform="translate(${x} ${y}) rotate(${rot})">` +
+        A('flap', { d: '.32s' }, `&lt;ellipse cx="-7" cy="-4" rx="8" ry="6" fill="${c}"/>&lt;ellipse cx="7" cy="-4" rx="8" ry="6" fill="${c}"/>` +
+          `&lt;ellipse cx="-5" cy="5" rx="4.5" ry="3.5" fill="${c}"/>&lt;ellipse cx="5" cy="5" rx="4.5" ry="3.5" fill="${c}"/>`) +
+        `&lt;rect x="-1" y="-7" width="2" height="15" rx="1" fill="#4a4a4a"/>&lt;/g>`);
+    return frame(flat('#f1f7ec') +
+        A('drift', { d: '24s', sx: '30px' }, cloud(120, 35, .9, '#ffffff')) +
+        A('drift', { d: '30s', sx: '40px', dl: '-12s' }, cloud(820, 28, 1.1, '#ffffff')),
+      `&lt;path d="M0 118Q240 82 480 112T900 100V180H0Z" fill="#c4dfac"/>` +
+      `&lt;path d="M0 140Q300 115 620 138T900 132V180H0Z" fill="#a6cd8b"/>` + fl,
+      bf);
+  },
+
+  /* 6월 · 햇살 가득한 초록 숲 — 햇살이 돌며 빛남 */
+  () => {
+    let rays = '';
+    for (let i = 0; i &lt; 12; i++){
+      const a = i * Math.PI / 6;
+      rays += `&lt;path d="M${n1(700 + Math.cos(a) * 32)} ${n1(48 + Math.sin(a) * 32)}L${n1(700 + Math.cos(a) * 41)} ${n1(48 + Math.sin(a) * 41)}" stroke="#f6d77a" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    return frame(flat('#e7f3ee') +
+        A('pulse', { d: '5s' }, `&lt;circle cx="700" cy="48" r="46" fill="#f6d77a" opacity=".28"/>`) +
+        A('spin', { d: '40s' }, rays) + `&lt;circle cx="700" cy="48" r="26" fill="#f6d77a"/>`,
+      `&lt;path d="M0 118L120 70L230 112L360 52L500 115L620 70L760 110L880 64L900 72V180H0Z" fill="#c4dccf"/>` +
+      pineRow(41, '#8dbb9b', 128, 38, 58, 28) + `&lt;path d="M0 124H900V180H0Z" fill="#a9cdb5"/>` +
+      pineRow(42, '#5a9474', 152, 52, 78, 36) + `&lt;path d="M0 148H900V180H0Z" fill="#7fb08c"/>` +
+      pineRow(43, '#2f6a4c', 186, 70, 105, 58));
+  },
+
+  /* 7월 · 여름 바다와 고래 — 물결이 흐르고 배가 흔들리고 고래 꼬리가 들어갔다 나옴 */
+  () => frame(sky('skyJul', '#fff6e6', '#fde0bd') +
+      A('drift', { d: '28s', sx: '40px' }, cloud(160, 38, 1, '#ffffff')) +
+      A('drift', { d: '34s', sx: '50px', dl: '-14s' }, cloud(760, 30, 1.2, '#ffffff')) +
+      A('pulse', { d: '6s' }, `&lt;circle cx="450" cy="92" r="50" fill="#f6b860" opacity=".3"/>`) +
+      `&lt;circle cx="450" cy="92" r="34" fill="#f6b860"/>` +
+      A('drift', { d: '16s', sx: '25px' },
+        `&lt;path d="M600 42q6 -6 12 0q6 -6 12 0M640 58q5 -5 10 0q5 -5 10 0M300 36q5 -5 10 0q5 -5 10 0" stroke="#6b6b6b" fill="none" stroke-width="1.5"/>`),
+    '',
+    waveLoop(96, 5, 80, '#a9d4df', 9) +
+    A('drift', { d: '18s', sx: '30px' }, A('boat', { d: '3.2s' },
+      `&lt;path d="M205 96H247L239 104H213Z" fill="#c8623e"/>&lt;path d="M226 96V62" stroke="#6b4f3a" stroke-width="2"/>&lt;path d="M228 64L248 92H228Z" fill="#ffffff"/>&lt;path d="M224 70L208 92H224Z" fill="#f4efe6"/>`)) +
+    waveLoop(110, 6, 110, '#7dbbd0', 11, true) +
+    A('dive', { d: '11s' }, `&lt;path d="M640 130Q635 112 618 100Q636 103 643 113Q650 103 668 100Q651 112 646 130Z" fill="#2f6f8f"/>`) +
+    waveLoop(128, 7, 90, '#5aa1bf', 7) + waveLoop(150, 8, 130, '#3c86a8', 10, true)),
+
+  /* 8월 · 은하수 아래 캠핑 — 별이 반짝이고 별똥별이 떨어지고 텐트 불빛이 일렁임 */
+  () => frame(sky('skyAug', '#171b38', '#46376a') +
+      `&lt;ellipse cx="450" cy="70" rx="470" ry="26" fill="#d8cfff" opacity=".2" filter="url(#soft)" transform="rotate(-8 450 70)"/>` +
+      twinkles(53, 60, '#ffffff', 150) +
+      A('shoot', { d: '7s', dl: '-1s', sx: '180px', sy: '52px' },
+        `&lt;defs>&lt;linearGradient id="shoot" gradientUnits="userSpaceOnUse" x1="630" y1="26" x2="720" y2="52">&lt;stop offset="0" stop-color="#fff" stop-opacity="0"/>&lt;stop offset="1" stop-color="#fff"/>&lt;/linearGradient>&lt;/defs>` +
+        `&lt;path d="M630 26L720 52" stroke="url(#shoot)" stroke-width="2" stroke-linecap="round"/>&lt;circle cx="720" cy="52" r="2.2" fill="#fff"/>`),
+    starField(51, 150, '#ffffff', 150) + starField(52, 60, '#fff3c9', 120) +
+    `&lt;path d="M0 140L90 100L170 132L280 86L390 138L470 112L560 140L680 92L790 135L900 104V180H0Z" fill="#2c2850"/>` +
+    `&lt;path d="M0 160Q220 140 450 158T900 150V180H0Z" fill="#1d1a36"/>` +
+    pine(380, 162, 40, '#141229') + pine(405, 164, 30, '#141229') + pine(560, 160, 46, '#141229') + pine(590, 163, 32, '#141229'),
+    A('flicker', { d: '1.8s' }, `&lt;circle cx="470" cy="150" r="42" fill="#ffcf73" opacity=".16"/>`) +
+    `&lt;path d="M445 163L470 128L495 163Z" fill="#f2b45c"/>` +
+    A('flicker', { d: '2.3s', dl: '-.7s' }, `&lt;path d="M470 128L462 163H478Z" fill="#ffe2a0"/>`)),
+
+  /* 9월 · 보름달과 억새 — 달이 천천히 떠오르고 억새가 바람에 흔들림 */
+  () => {
+    const r = rand(61); let grass = '';
+    for (let i = 0; i &lt; 55; i++){
+      const x = r() * AW, h = 45 + r() * 50, lean = (r() - .5) * 40;
+      const tx = n1(x + lean), ty = n1(182 - h);
+      grass += A('sway', { d: n1(3 + r() * 2) + 's', dl: n1(-r() * 4) + 's', r: '3deg' },
+        `&lt;path d="M${n1(x)} 182Q${n1(x + lean * .3)} ${n1(182 - h * .6)} ${tx} ${ty}" stroke="#cdbb92" stroke-width="1.5" fill="none"/>` +
+        `&lt;ellipse cx="${tx}" cy="${ty}" rx="3.5" ry="13" fill="#efe1bd" opacity=".85" transform="rotate(${Math.round(lean * 1.2)} ${tx} ${ty})"/>`);
+    }
+    return frame(sky('skySep', '#2e3a60', '#7b7aa0') +
+        starField(62, 35, '#fff3d0', 110) + twinkles(64, 24, '#fff3d0', 110) +
+        A('rise', { d: '40s', my: '34px' },
+          A('pulse', { d: '5s' }, `&lt;circle cx="450" cy="66" r="62" fill="#f7dc8e" opacity=".18"/>`) +
+          `&lt;circle cx="450" cy="66" r="40" fill="#f6d98a"/>` +
+          `&lt;circle cx="437" cy="57" r="7" fill="#e9c672" opacity=".6"/>&lt;circle cx="462" cy="76" r="5" fill="#e9c672" opacity=".6"/>&lt;circle cx="455" cy="52" r="3" fill="#e9c672" opacity=".6"/>`) +
+        A('drift', { d: '45s', sx: '160px' }, `&lt;ellipse cx="450" cy="72" rx="70" ry="7" fill="#c9c3dd" opacity=".45"/>`),
+      `&lt;path d="M0 145Q240 115 470 142T900 132V180H0Z" fill="#283152"/>`,
+      grass);
+  },
+
+  /* 10월 · 단풍 숲 — 단풍잎이 흔들리며 떨어짐 */
+  () => {
+    const r = rand(71), cols = ['#e0843f', '#c9532e', '#f0b44c', '#d96c3a', '#b8442a'];
+    let trees = '', leaves = '';
+    [[60, 150, 95], [165, 155, 120], [280, 150, 100], [395, 158, 130], [520, 152, 105], [635, 156, 125], [745, 150, 100], [855, 155, 118]]
+      .forEach(([x, b, h]) => trees += roundTree(r, x, b, h, cols));
+    for (let i = 0; i &lt; 30; i++)
+      leaves += A('rock', { d: n1(2.5 + r() * 2) + 's', dl: n1(-r() * 3) + 's', r: '35deg' }, leaf(r() * AW, r() * AH, .6 + r() * .5, r() * 360, pick(r, cols)));
+    const mush = (x, s, c) => `&lt;rect x="${n1(x-2*s)}" y="${n1(168-8*s)}" width="${n1(4*s)}" height="${n1(8*s)}" rx="${n1(1.5*s)}" fill="#f3e6cf"/>` +
+      `&lt;path d="M${n1(x-8*s)} ${n1(168-7*s)}Q${x} ${n1(168-20*s)} ${n1(x+8*s)} ${n1(168-7*s)}Z" fill="${c}"/>` +
+      `&lt;circle cx="${n1(x-3*s)}" cy="${n1(168-11*s)}" r="${n1(1.3*s)}" fill="#fff"/>&lt;circle cx="${n1(x+3*s)}" cy="${n1(168-10*s)}" r="${n1(s)}" fill="#fff"/>`;
+    return frame(flat('#fcf0e2'),
+      `&lt;path d="M0 138Q300 108 600 136T900 126V180H0Z" fill="#f3d9b5"/>` + trees +
+      `&lt;path d="M0 162Q450 150 900 164V180H0Z" fill="#e6c08f"/>` +
+      mush(330, 1.2, '#c9532e') + mush(347, .8, '#d96c3a') + mush(612, 1, '#b8442a'),
+      A('drift', { d: '5s', sx: '14px' }, fallLoop(leaves, AH, 15)));
+  },
+
+  /* 11월 · 낙엽 쌓인 숲 바닥과 고슴도치 — 고슴도치가 종종걸음으로 지나감 */
+  () => {
+    const r = rand(81), cols = ['#b5652f', '#8a5a2b', '#c98f3d', '#7d7a3a', '#a33f2a', '#d4a14a'];
+    let h = '', fall = '';
+    for (let i = 0; i &lt; 66; i++){
+      const x = (i % 11) * 85 + r() * 60, y = Math.floor(i / 11) * 32 + r() * 26;
+      h += (r() > .5 ? leaf : maple)(x, y, 1.1 + r() * 1.1, r() * 360, pick(r, cols));
+    }
+    for (let i = 0; i &lt; 7; i++){
+      const x = n1(r() * AW), y = n1(r() * 170), rot = Math.round(r() * 360);
+      h += `&lt;g transform="translate(${x} ${y}) rotate(${rot})">&lt;ellipse cx="0" cy="3" rx="5" ry="6.5" fill="#b07a3e"/>&lt;path d="M-6 0Q0 -7 6 0Z" fill="#6e4a2a"/>&lt;path d="M0 -4V-7" stroke="#6e4a2a" stroke-width="1.5"/>&lt;/g>`;
+    }
+    for (let i = 0; i &lt; 7; i++)
+      fall += A('rock', { d: n1(2.5 + r() * 2) + 's', r: '40deg' }, (r() > .5 ? leaf : maple)(r() * AW, r() * AH, .9 + r() * .5, r() * 360, pick(r, cols)));
+    const leg = (x, dl) => A('leg', { d: '.7s', dl: dl + 's', r: '25deg' }, `&lt;path d="M${x} 0v5" stroke="#5a3f2a" stroke-width="3" stroke-linecap="round"/>`);
+    const hog = A('walk', { d: '70s', dl: '-35s', x0: '-520px', x1: '520px' },
+      `&lt;g filter="url(#wob)">&lt;g transform="translate(450 165)">` +
+        `&lt;ellipse cx="0" cy="3" rx="50" ry="6" fill="#000" opacity=".1"/>` +
+        leg(-30, 0) + leg(-10, -.35) + leg(14, 0) + leg(28, -.35) +
+        A('bob', { d: '.35s', by: '1px' },
+          `&lt;path d="M-44 0L-46 -10L-40 -14L-42 -24L-32 -26L-30 -36L-20 -34L-14 -42L-6 -36L2 -42L8 -34L18 -38L20 -28L30 -28L28 -18L36 -14L30 -6L36 0Z" fill="#6b4c33"/>` +
+          `&lt;path d="M22 -20Q40 -16 50 -4Q44 2 30 2L22 0Z" fill="#e7cda4"/>` +
+          `&lt;circle cx="34" cy="-11" r="2" fill="#2b2b2b"/>&lt;circle cx="50" cy="-4" r="2.6" fill="#2b2b2b"/>`) +
+      `&lt;/g>&lt;/g>`);
+    return frame(flat('#f3e4cc'), h, hog + A('drift', { d: '6s', sx: '16px' }, fallLoop(fall, AH, 18)));
+  },
+
+  /* 12월 · 별 내리는 눈 덮인 숲 — 초승달이 하늘을 가로지르고 눈이 내림 */
+  () => frame(flat('#22304f') +
+      starField(11, 80, '#f6e7b0', 125) + twinkles(13, 45, '#f6e7b0', 125) +
+      A('moon', { d: '50s', mx: '150px', my: '22px' },
+        `&lt;defs>&lt;mask id="moonMask">&lt;circle cx="690" cy="44" r="22" fill="#fff"/>&lt;circle cx="700" cy="38" r="20" fill="#000"/>&lt;/mask>&lt;/defs>` +
+        A('pulse', { d: '5s' }, `&lt;circle cx="690" cy="44" r="36" fill="#f8edc7" opacity=".12"/>`) +
+        `&lt;circle cx="690" cy="44" r="22" fill="#f8edc7" mask="url(#moonMask)"/>`),
+    `&lt;path d="M0 135Q200 95 430 130T900 118V180H0Z" fill="#c9d4e2"/>` +
+    [40, 95, 150, 745, 800, 860].map((x, i) => pine(x, 140 + (i % 2) * 6, 55 + (i % 3) * 15, '#2e4b43', true)).join('') +
+    `&lt;path d="M0 158Q260 128 520 156T900 146V180H0Z" fill="#eef2f7"/>` +
+    [230, 295, 610, 670].map((x, i) => pine(x, 168, 70 + (i % 2) * 20, '#36594d', true)).join(''),
+    snowfall(12, 45, .8, 1.8, 20) + snowfall(14, 30, 1.6, 2.8, 12))
+];
+
+const HOL = {};
+for (const y in HOLIDAY_DATA) for (const [md, name] of HOLIDAY_DATA[y]) HOL[y + '-' + md] = name;
+function holidayName(ds){ return HOL[ds] || ''; }
+
+let events = loadEvents();
+let anchor = startOfDay(new Date());
+let view = 'month';
+let editingId = null;
+let selColor = COLORS[0];
+
+/* ---------- 유틸 ---------- */
+function $(s){ return document.querySelector(s); }
+function startOfDay(d){ const x = new Date(d); x.setHours(0,0,0,0); return x; }
+function fmt(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function parse(s){ const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); }
+function addDays(d, n){ const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function esc(s){
+  return String(s).replace(/[&amp;&lt;>"']/g, c => ({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','>':'&amp;gt;','"':'&amp;quot;',"'":'&amp;#39;'}[c]));
+}
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function normalize(e){
+  return Object.assign({ allDay:false, start:'', end:'', color:COLORS[0], desc:'', todo:false, done:false }, e);
+}
+function loadEvents(){
+  try { return (JSON.parse(localStorage.getItem(KEY)) || []).map(normalize); } catch(e){ return []; }
+}
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(events)); } catch(e){}
+}
+
+/* ---------- ToDo 메모 연동 ----------
+   memo.html과 같은 저장소를 씀: 키 memo:YYYY-MM-DD, 값 [{id,text,done}] */
+const MEMO_PREFIX = 'memo:';
+function memoLoad(ds){
+  try {
+    const arr = JSON.parse(localStorage.getItem(MEMO_PREFIX + ds));
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(t => t &amp;&amp; typeof t.text === 'string')
+              .map(t => ({ id: String(t.id), text: t.text, done: !!t.done }));
+  } catch(e){ return []; }
+}
+function memoSave(ds, arr){
+  try { localStorage.setItem(MEMO_PREFIX + ds, JSON.stringify(arr)); }
+  catch(e){ alert('저장하지 못했습니다. 브라우저 저장공간을 확인해 주세요.'); }
+}
+// 모든 날짜의 메모 할 일 → [{date,id,text,done}]
+function memoAll(){
+  const out = [];
+  try {
+    for (let i = 0; i &lt; localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(MEMO_PREFIX)) continue;
+      const ds = k.slice(MEMO_PREFIX.length);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(ds)) continue;
+      memoLoad(ds).forEach(t => out.push(Object.assign({ date: ds }, t)));
+    }
+  } catch(e){}
+  return out;
+}
+// 사이드바 항목 키 "YYYY-MM-DD|id" → [날짜, id]
+function memoSplit(key){
+  const i = key.indexOf('|');
+  return [key.slice(0, i), key.slice(i + 1)];
+}
+function memoAdd(ds, text){
+  const arr = memoLoad(ds);
+  arr.push({ id: newId(), text: text, done: false });
+  memoSave(ds, arr);
+}
+function memoToggle(key){
+  const [ds, id] = memoSplit(key);
+  const arr = memoLoad(ds);
+  arr.forEach(t => { if (t.id === id) t.done = !t.done; });
+  memoSave(ds, arr);
+  render();
+}
+function memoRemove(key){
+  if (!confirm('이 할 일을 삭제할까요? (ToDo 메모에서도 지워집니다)')) return;
+  const [ds, id] = memoSplit(key);
+  memoSave(ds, memoLoad(ds).filter(t => t.id !== id));
+  render();
+}
+function sortKey(e){ return e.date + ' ' + (e.allDay || !e.start ? '00:00' : e.start); }
+function eventsOn(ds){
+  return events.filter(e => e.date === ds).sort((a,b) => sortKey(a).localeCompare(sortKey(b)));
+}
+function timeLabel(e){
+  if (e.allDay || !e.start) return '종일';
+  return e.start + (e.end &amp;&amp; e.end !== e.start ? ' – ' + e.end : '');
+}
+function chip(e){
+  const cb = e.todo ? `&lt;span class="cb" data-toggle="${e.id}">${e.done ? '☑' : '☐'}&lt;/span>` : '';
+  const time = (!e.allDay &amp;&amp; e.start) ? `&lt;b>${e.start}&lt;/b> ` : '';
+  return `&lt;div class="chip${e.done ? ' done' : ''}" data-id="${e.id}" style="background:${e.color}" title="${esc(e.title)}">` +
+         `${cb}${time}${esc(e.title)}&lt;/div>`;
+}
+function weekStart(){ return addDays(anchor, -anchor.getDay()); }
+function weekRangeLabel(){
+  const s = weekStart(), e = addDays(s, 6);
+  return `${s.getFullYear()}년 ${s.getMonth()+1}월 ${s.getDate()}일 – ${e.getMonth()+1}월 ${e.getDate()}일`;
+}
+
+/* ---------- 렌더링 ---------- */
+function render(){
+  $('#label').textContent = view === 'month'
+    ? `${anchor.getFullYear()}년 ${anchor.getMonth()+1}월`
+    : weekRangeLabel();
+  if (view === 'month') renderMonth(); else renderWeek();
+  renderMini();
+  renderTodos();
+  renderUpcoming();
+  renderSpendList();
+  renderSummary();
+}
+
+/* 사이드바: 보고 있는 달의 지출 목록 (클릭하면 수정, ×는 삭제) */
+function renderSpendList(){
+  const y = anchor.getFullYear(), m = anchor.getMonth();
+  const prefix = `${y}-${String(m+1).padStart(2,'0')}-`;
+  const list = spending.filter(s => s.date.startsWith(prefix))
+    .sort((a,b) => a.date.localeCompare(b.date));
+  $('#spendHead').textContent = `${m+1}월 지출 (${list.length}건)`;
+  $('#spendList').innerHTML = list.length
+    ? list.map(s => `&lt;div class="sp-item" data-sid="${esc(s.id)}">` +
+        `&lt;span class="ti">${esc(s.item)}&lt;small>${s.date.slice(5).replace('-', '/')} · ${esc(s.cat)}&lt;/small>&lt;/span>` +
+        `&lt;b>${won(s.amount)}&lt;/b>` +
+        `&lt;button class="x" data-sdel="${esc(s.id)}" title="삭제">×&lt;/button>&lt;/div>`).join('')
+    : '&lt;div class="empty">이 달의 지출이 없습니다.&lt;/div>';
+}
+
+/* 날짜 칸 위의 그림 배너 */
+function banner(){
+  const m = anchor.getMonth();
+  return `&lt;div class="banner">` +
+    `&lt;div class="banner-text" style="--ink:${MONTH_INK[m]}">&lt;span class="en">${MONTH_EN[m]}&lt;/span>` +
+    `&lt;span class="ko">${anchor.getFullYear()}년 ${m+1}월&lt;/span>&lt;/div>` +
+    `&lt;div class="banner-art" style="--t:${(performance.now() / 1000).toFixed(2)}s">${ART[m]()}&lt;/div>&lt;/div>`;
+}
+
+/* 달력 아래: 보고 있는 달의 분류별 합계 + 선택한 날짜가 속한 주의 총합 */
+function renderSummary(){
+  const y = anchor.getFullYear(), m = anchor.getMonth();
+  const prefix = `${y}-${String(m+1).padStart(2,'0')}-`;
+  const monthList = spending.filter(s => s.date.startsWith(prefix));
+  const byCat = {};
+  for (const s of monthList){
+    if (!byCat[s.cat]) byCat[s.cat] = { count:0, total:0 };
+    byCat[s.cat].count++;
+    byCat[s.cat].total += s.amount;
+  }
+  const cats = Object.keys(byCat).sort((a,b) => byCat[b].total - byCat[a].total);
+  const monthTotal = monthList.reduce((a, s) => a + s.amount, 0);
+  const rows = cats.length
+    ? cats.map(c => `&lt;tr>&lt;td>${esc(c)}&lt;/td>&lt;td class="amt">${byCat[c].count}건&lt;/td>&lt;td class="amt">${won(byCat[c].total)}&lt;/td>&lt;/tr>`).join('')
+    : '&lt;tr>&lt;td colspan="3" class="empty">이 달의 지출 내역이 없습니다.&lt;/td>&lt;/tr>';
+
+  const ws = weekStart(), we = addDays(ws, 6);
+  const wsStr = fmt(ws), weStr = fmt(we);
+  const weekList = spending.filter(s => s.date >= wsStr &amp;&amp; s.date &lt;= weStr);
+  const weekTotal = weekList.reduce((a, s) => a + s.amount, 0);
+
+  $('#spendSummary').innerHTML =
+    `&lt;div class="card">&lt;h3>${y}년 ${m+1}월 분류별 합계&lt;/h3>` +
+      `&lt;table class="sum-table">&lt;thead>&lt;tr>&lt;th>분류&lt;/th>&lt;th class="amt">건수&lt;/th>&lt;th class="amt">금액&lt;/th>&lt;/tr>&lt;/thead>` +
+      `&lt;tbody>${rows}&lt;/tbody>` +
+      `&lt;tfoot>&lt;tr>&lt;td>합계&lt;/td>&lt;td class="amt">${monthList.length}건&lt;/td>&lt;td class="amt">${won(monthTotal)}&lt;/td>&lt;/tr>&lt;/tfoot>&lt;/table>&lt;/div>` +
+    `&lt;div class="card">&lt;h3>이번 주 총합&lt;/h3>` +
+      `&lt;div class="week-total">${won(weekTotal)}&lt;/div>` +
+      `&lt;div class="week-range">${ws.getMonth()+1}월 ${ws.getDate()}일(일) – ${we.getMonth()+1}월 ${we.getDate()}일(토) · ${weekList.length}건&lt;/div>&lt;/div>`;
+}
+
+function dowRow(s){
+  let h = '&lt;div class="dow-row">';
+  for (let i = 0; i &lt; 7; i++){
+    const d = s ? addDays(s, i) : null;
+    const isHol = d &amp;&amp; holidayName(fmt(d));
+    const cls = isHol ? 'hol' : i === 0 ? 'sun' : i === 6 ? 'sat' : '';
+    h += `&lt;div class="${cls}">${DOW[i]}${d ? `&lt;div class="big">${d.getDate()}&lt;/div>` : ''}&lt;/div>`;
+  }
+  return h + '&lt;/div>';
+}
+
+function renderMonth(){
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const start = addDays(first, -first.getDay());
+  const today = fmt(new Date());
+  // 날짜별 메모 할 일 개수 {date: [완료, 전체]}
+  const memoCnt = memoCounts();
+  let html = banner() + dowRow(null) + '&lt;div class="grid">';
+  for (let i = 0; i &lt; 42; i++){
+    const d = addDays(start, i), ds = fmt(d), evs = eventsOn(ds);
+    const mc = memoCnt[ds];
+    const other = d.getMonth() !== anchor.getMonth();
+    const hol = holidayName(ds);
+    const numCls = [hol ? 'hol' : d.getDay() === 0 ? 'sun' : d.getDay() === 6 ? 'sat' : '',
+                    ds === today ? 'today' : ''].join(' ');
+    html += `&lt;div class="cell${other ? ' other' : ''}" data-date="${ds}">` +
+            `&lt;div class="num ${numCls}">${d.getDate()}&lt;/div>` +
+            spendHtml(ds) +
+            (hol ? `&lt;div class="hol-name" title="${esc(hol)}">${esc(hol)}&lt;/div>` : '') +
+            memoBadge(mc) +
+            evs.slice(0,3).map(chip).join('') +
+            (evs.length > 3 ? `&lt;div class="more" data-goto="${ds}">외 ${evs.length-3}개&lt;/div>` : '') +
+            `&lt;/div>`;
+  }
+  $('#main').innerHTML = html + '&lt;/div>';
+}
+
+// 날짜별 메모 할 일 개수 {date: [완료, 전체]}
+function memoCounts(){
+  const cnt = {};
+  memoAll().forEach(t => {
+    const c = cnt[t.date] || (cnt[t.date] = [0, 0]);
+    c[1]++; if (t.done) c[0]++;
+  });
+  return cnt;
+}
+function memoBadge(mc){
+  return mc ? `&lt;div class="memo-badge${mc[0] === mc[1] ? ' all-done' : ''}" title="ToDo 메모 ${mc[1]}개 중 ${mc[0]}개 완료">📝 ${mc[0]}/${mc[1]}&lt;/div>` : '';
+}
+// 주간 보기: 그 날짜의 메모 할 일을 한 줄씩 (☐ 누르면 완료, 글자 누르면 메모 페이지로)
+function memoLines(ds){
+  return memoLoad(ds).map(t =>
+    `&lt;div class="memo-line${t.done ? ' done' : ''}">` +
+    `&lt;span class="cb" data-mtoggle="${esc(ds + '|' + t.id)}">${t.done ? '☑' : '☐'}&lt;/span>` +
+    `&lt;span class="t" title="${esc(t.text)}">${esc(t.text)}&lt;/span>&lt;/div>`).join('');
+}
+
+function renderWeek(){
+  const s = weekStart(), today = fmt(new Date());
+  const memoCnt = memoCounts();
+  let html = banner() + dowRow(s) + '&lt;div class="grid">';
+  for (let i = 0; i &lt; 7; i++){
+    const ds = fmt(addDays(s, i));
+    const hol = holidayName(ds);
+    html += `&lt;div class="cell" data-date="${ds}" style="${ds === today ? 'background:var(--today-bg)' : ''}">` +
+            spendHtml(ds) +
+            (hol ? `&lt;div class="hol-name" title="${esc(hol)}">${esc(hol)}&lt;/div>` : '') +
+            memoBadge(memoCnt[ds]) + memoLines(ds) +
+            eventsOn(ds).map(chip).join('') + `&lt;/div>`;
+  }
+  $('#main').innerHTML = html + '&lt;/div>';
+}
+
+function renderMini(){
+  $('#miniLabel').textContent = `${anchor.getFullYear()}년 ${anchor.getMonth()+1}월`;
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const start = addDays(first, -first.getDay());
+  const today = fmt(new Date()), sel = fmt(anchor);
+  let h = DOW.map(d => `&lt;div class="dow">${d}&lt;/div>`).join('');
+  for (let i = 0; i &lt; 42; i++){
+    const d = addDays(start, i), ds = fmt(d);
+    const cls = [
+      d.getMonth() !== anchor.getMonth() ? 'other' : '',
+      ds === today ? 'today' : '',
+      ds === sel ? 'sel' : ''
+    ].join(' ');
+    h += `&lt;button class="${cls}" data-mini="${ds}">${d.getDate()}&lt;/button>`;
+  }
+  $('#mini').innerHTML = h;
+}
+
+function renderTodos(){
+  // ToDo 메모(memo:날짜)의 할 일 + 일정 창에서 "할 일로 표시"한 항목을 함께 보여줌
+  const memos = memoAll().map(t => ({ memo: true, key: t.date + '|' + t.id, title: t.text,
+                                      date: t.date, done: t.done, sk: t.date + ' 00:00' }));
+  const evTodos = events.filter(e => e.todo).map(e => ({ memo: false, key: e.id, title: e.title,
+                                      date: e.date, done: e.done, sk: sortKey(e),
+                                      time: e.start &amp;&amp; !e.allDay ? e.start : '' }));
+  const all = memos.concat(evTodos);
+  const left = all.filter(t => !t.done).length;
+  $('#todoHead').textContent = `할 일 (${left}개 남음)`;
+  $('#todoDate').textContent = `추가 날짜: ${fmt(anchor)} · Enter로 추가 (ToDo 메모에 저장)`;
+  let list = all.sort((a,b) => (a.done - b.done) || a.sk.localeCompare(b.sk));
+  if (!$('#showDone').checked) list = list.filter(t => !t.done);
+  $('#todoList').innerHTML = list.length
+    ? list.map(t => {
+        const k = esc(t.key);
+        return t.memo
+          ? `&lt;div class="todo-item${t.done ? ' done' : ''}">` +
+            `&lt;span class="cb" data-mtoggle="${k}">${t.done ? '☑' : '☐'}&lt;/span>` +
+            `&lt;span class="ti" data-mopen="${t.date}" title="이 날짜의 ToDo 메모 열기">${esc(t.title)}&lt;small>${t.date} · 📝 메모&lt;/small>&lt;/span>` +
+            `&lt;button class="x" data-mdel="${k}" title="삭제">×&lt;/button>&lt;/div>`
+          : `&lt;div class="todo-item${t.done ? ' done' : ''}">` +
+            `&lt;span class="cb" data-toggle="${k}">${t.done ? '☑' : '☐'}&lt;/span>` +
+            `&lt;span class="ti" data-id="${k}">${esc(t.title)}&lt;small>${t.date}${t.time ? ' · ' + t.time : ''}&lt;/small>&lt;/span>` +
+            `&lt;button class="x" data-del="${k}" title="삭제">×&lt;/button>&lt;/div>`;
+      }).join('')
+    : '&lt;div class="empty">할 일이 없습니다.&lt;/div>';
+}
+
+function renderUpcoming(){
+  const today = fmt(new Date());
+  const list = events
+    .filter(e => !e.todo &amp;&amp; e.date >= today)
+    .sort((a,b) => sortKey(a).localeCompare(sortKey(b)))
+    .slice(0, 6);
+  $('#upcoming').innerHTML = list.length
+    ? list.map(e => `&lt;div class="up-item" data-id="${e.id}" style="border-color:${e.color}">` +
+        `&lt;b>${esc(e.title)}&lt;/b>&lt;small>${e.date} · ${timeLabel(e)}&lt;/small>&lt;/div>`).join('')
+    : '&lt;div class="empty">예정된 일정이 없습니다.&lt;/div>';
+}
+
+/* ---------- 이동 ---------- */
+function move(dir){
+  if (view === 'month') anchor = new Date(anchor.getFullYear(), anchor.getMonth() + dir, 1);
+  else anchor = addDays(anchor, 7 * dir);
+  render();
+}
+
+/* ---------- 할 일 ---------- */
+function toggleDone(id){
+  const ev = events.find(x => x.id === id);
+  if (!ev) return;
+  ev.done = !ev.done;
+  persist();
+  render();
+}
+function removeEvent(id){
+  if (!confirm('이 항목을 삭제할까요?')) return;
+  events = events.filter(e => e.id !== id);
+  persist();
+  render();
+}
+
+/* ---------- 테마 ---------- */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $('#themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  $('#themeBtn').title = t === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환';
+}
+function initTheme(){
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch(e){}
+  const t = saved || (window.matchMedia &amp;&amp; matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  applyTheme(t);
+}
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem(THEME_KEY, next); } catch(e){}
+}
+
+/* ---------- 모달 ---------- */
+function buildColors(){
+  $('#colors').innerHTML = COLORS.map(c =>
+    `&lt;button type="button" data-c="${c}" style="background:${c}" aria-label="색상 ${c}">&lt;/button>`).join('');
+  markColor();
+}
+function markColor(){
+  document.querySelectorAll('#colors button').forEach(b => b.classList.toggle('on', b.dataset.c === selColor));
+}
+function toggleTimes(){
+  $('#timeRow').style.display = $('#fAllDay').checked ? 'none' : 'flex';
+}
+function openModal(ev, date){
+  editingId = ev ? ev.id : null;
+  $('#mTitle').textContent = ev ? '일정 수정' : '일정 추가';
+  $('#fTitle').value = ev ? ev.title : '';
+  $('#fDate').value = ev ? ev.date : (date || fmt(anchor));
+  $('#fAllDay').checked = ev ? !!ev.allDay : false;
+  $('#fStart').value = (ev &amp;&amp; ev.start) || '09:00';
+  $('#fEnd').value = (ev &amp;&amp; ev.end) || '10:00';
+  $('#fTodo').checked = ev ? !!ev.todo : false;
+  $('#fDesc').value = ev ? (ev.desc || '') : '';
+  selColor = ev ? ev.color : COLORS[0];
+  $('#fDel').hidden = !ev;
+  toggleTimes();
+  markColor();
+  $('#modal').classList.add('open');
+  setTimeout(() => $('#fTitle').focus(), 0);
+}
+function closeModal(){ $('#modal').classList.remove('open'); }
+
+function saveEvent(){
+  const title = $('#fTitle').value.trim();
+  if (!title){ $('#fTitle').focus(); return; }
+  const allDay = $('#fAllDay').checked;
+  let start = '', end = '';
+  if (!allDay){
+    start = $('#fStart').value || '09:00';
+    end = $('#fEnd').value || start;
+    if (end &lt; start) end = start;
+  }
+  const data = {
+    title,
+    date: $('#fDate').value || fmt(anchor),
+    allDay, start, end,
+    color: selColor,
+    desc: $('#fDesc').value.trim(),
+    todo: $('#fTodo').checked
+  };
+  if (editingId){
+    const i = events.findIndex(e => e.id === editingId);
+    if (i > -1) events[i] = Object.assign({}, events[i], data);
+  } else {
+    events.push(normalize(Object.assign({ id: newId(), done: false }, data)));
+  }
+  persist();
+  closeModal();
+  render();
+}
+
+function deleteEvent(){
+  if (!editingId) return;
+  if (!confirm('이 일정을 삭제할까요?')) return;
+  events = events.filter(e => e.id !== editingId);
+  persist();
+  closeModal();
+  render();
+}
+
+/* ---------- 지출 모달 ---------- */
+function allCats(){
+  const set = new Set(DEFAULT_CATS);
+  spending.forEach(s => set.add(s.cat));
+  return [...set];
+}
+function markCat(){
+  const v = $('#sCat').value.trim();
+  document.querySelectorAll('#catPicks button').forEach(b => b.classList.toggle('on', b.dataset.cat === v));
+}
+function openSpend(s, date){
+  editingSpendId = s ? s.id : null;
+  $('#sTitle').textContent = s ? '지출 수정' : '지출 추가';
+  $('#sItem').value = s ? s.item : '';
+  $('#sDate').value = s ? s.date : (date || fmt(anchor));
+  $('#sCat').value = s ? s.cat : '';
+  $('#sAmount').value = s ? s.amount : '';
+  $('#sDel').hidden = !s;
+  $('#catPicks').innerHTML = allCats().map(c =>
+    `&lt;button type="button" data-cat="${esc(c)}">${esc(c)}&lt;/button>`).join('');
+  markCat();
+  $('#spendModal').classList.add('open');
+  setTimeout(() => $('#sItem').focus(), 0);
+}
+function closeSpend(){ $('#spendModal').classList.remove('open'); }
+function saveSpend(){
+  const item = $('#sItem').value.trim();
+  const amount = Math.round(Number($('#sAmount').value));
+  if (!item){ $('#sItem').focus(); return; }
+  if (!amount || amount &lt;= 0){ $('#sAmount').focus(); return; }
+  const data = {
+    date: $('#sDate').value || fmt(anchor),
+    item,
+    cat: $('#sCat').value.trim() || '기타',
+    amount
+  };
+  if (editingSpendId){
+    const i = spending.findIndex(s => s.id === editingSpendId);
+    if (i > -1) spending[i] = Object.assign({}, spending[i], data);
+  } else {
+    spending.push(Object.assign({ id: newId() }, data));
+  }
+  persistSpending();
+  closeSpend();
+  render();
+}
+function removeSpend(id){
+  const s = spending.find(x => x.id === id);
+  if (!s || !confirm(`'${s.item}' ${won(s.amount)} 지출을 삭제할까요?`)) return false;
+  spending = spending.filter(x => x.id !== id);
+  persistSpending();
+  render();
+  return true;
+}
+
+/* ---------- 년도·월 바로 이동 ---------- */
+let jumpYear = anchor.getFullYear();
+function renderJumpMonths(){
+  const now = new Date();
+  $('#jumpMonths').innerHTML = Array.from({ length: 12 }, (_, i) => {
+    const cls = [
+      jumpYear === anchor.getFullYear() &amp;&amp; i === anchor.getMonth() ? 'cur' : '',
+      jumpYear === now.getFullYear() &amp;&amp; i === now.getMonth() ? 'now' : ''
+    ].join(' ');
+    return `&lt;button type="button" class="${cls}" data-jm="${i}">${i + 1}월&lt;/button>`;
+  }).join('');
+}
+function setJumpYear(y){
+  jumpYear = Math.min(2100, Math.max(1900, y));
+  $('#jyInput').value = jumpYear;
+  renderJumpMonths();
+}
+function openJump(){ setJumpYear(anchor.getFullYear()); $('#jumpPop').hidden = false; }
+function closeJump(){ $('#jumpPop').hidden = true; }
+function jumpTo(y, m){
+  anchor = new Date(y, m, 1);
+  closeJump();
+  render();
+}
+$('#label').onclick = () => { if ($('#jumpPop').hidden) openJump(); else closeJump(); };
+$('#jyPrev').onclick = () => setJumpYear(jumpYear - 1);
+$('#jyNext').onclick = () => setJumpYear(jumpYear + 1);
+$('#jyInput').oninput = e => {
+  const y = parseInt(e.target.value, 10);
+  if (y >= 1900 &amp;&amp; y &lt;= 2100){ jumpYear = y; renderJumpMonths(); }
+};
+$('#jyInput').onkeydown = e => { if (e.key === 'Enter') jumpTo(jumpYear, anchor.getMonth()); };
+$('#jumpMonths').onclick = e => {
+  const b = e.target.closest('[data-jm]');
+  if (b) jumpTo(jumpYear, Number(b.dataset.jm));
+};
+document.addEventListener('click', e => { if (!e.target.closest('.jump')) closeJump(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeJump(); });
+
+/* ---------- 이벤트 연결 ---------- */
+$('#sideSpend').onclick = () => openSpend(null);
+$('#sCancel').onclick = closeSpend;
+$('#sSave').onclick = saveSpend;
+$('#sDel').onclick = () => { if (editingSpendId &amp;&amp; removeSpend(editingSpendId)) closeSpend(); };
+$('#sCat').oninput = markCat;
+$('#catPicks').onclick = e => {
+  const b = e.target.closest('[data-cat]');
+  if (!b) return;
+  $('#sCat').value = b.dataset.cat;
+  markCat();
+};
+['#sItem', '#sCat', '#sAmount'].forEach(s => $(s).onkeydown = e => { if (e.key === 'Enter') saveSpend(); });
+$('#spendModal').onclick = e => { if (e.target.id === 'spendModal') closeSpend(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSpend(); });
+
+$('#todayBtn').onclick = () => { anchor = startOfDay(new Date()); render(); };
+$('#prevBtn').onclick = () => move(-1);
+$('#nextBtn').onclick = () => move(1);
+$('#viewSel').onchange = e => { view = e.target.value; render(); };
+$('#createBtn').onclick = () => openModal(null);
+// ToDo 버튼 → 오늘 날짜의 메모를 팝업 창으로 띄움 (날짜를 주면 그 날짜의 메모)
+function openTodo(ds){
+  const date = typeof ds === 'string' ? ds : fmt(new Date());
+  __nav('memo.html?popup=1&amp;date=' + date, $('#todoFrame'));
+  $('#todoModal').classList.add('open');
+}
+function closeTodo(){
+  $('#todoModal').classList.remove('open');
+  $('#todoFrame').src = 'about:blank';
+  render(); // 팝업에서 고친 할 일을 달력에 반영
+}
+$('#todoBtn').onclick = () => openTodo();
+// 다른 탭에서 메모를 고치면 달력도 새로 그림
+window.addEventListener('storage', e => { if (!e.key || e.key.startsWith(MEMO_PREFIX)) render(); });
+$('#todoClose').onclick = closeTodo;
+$('#todoModal').onclick = e => { if (e.target.id === 'todoModal') closeTodo(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' &amp;&amp; $('#todoModal').classList.contains('open')) closeTodo(); });
+// 팝업 안(메모)에서 Esc를 누르면 메모가 보내는 닫기 신호
+window.addEventListener('message', e => { if (e.origin === location.origin &amp;&amp; e.data === 'closeTodo') closeTodo(); });
+$('#sideAdd').onclick = () => openModal(null);
+$('#menuBtn').onclick = () => $('#side').classList.toggle('hidden');
+$('#themeBtn').onclick = toggleTheme;
+$('#showDone').onchange = renderTodos;
+
+$('#todoInput').onkeydown = e => {
+  if (e.key !== 'Enter') return;
+  const t = e.target.value.trim();
+  if (!t) return;
+  memoAdd(fmt(anchor), t); // 그 날짜의 ToDo 메모(memo:YYYY-MM-DD)에 저장
+  e.target.value = '';
+  render();
+};
+
+$('#main').onclick = e => {
+  const sp = e.target.closest('[data-spend-date]');
+  if (sp){ openSpend(null, sp.dataset.spendDate); return; }
+  const mtg = e.target.closest('[data-mtoggle]');
+  if (mtg){ memoToggle(mtg.dataset.mtoggle); return; }
+  const tg = e.target.closest('[data-toggle]');
+  if (tg){ toggleDone(tg.dataset.toggle); return; }
+  const chipEl = e.target.closest('[data-id]');
+  if (chipEl){
+    const ev = events.find(x => x.id === chipEl.dataset.id);
+    if (ev) openModal(ev);
+    return;
+  }
+  const go = e.target.closest('[data-goto]');
+  if (go){
+    anchor = parse(go.dataset.goto);
+    view = 'week';
+    $('#viewSel').value = 'week';
+    render();
+    return;
+  }
+  const cell = e.target.closest('[data-date]');
+  // 날짜 칸 클릭 → 그 날짜의 메모 페이지로 이동 (예: memo.html?date=2026-12-11)
+  if (cell) __nav('memo.html?date=' + encodeURIComponent(cell.dataset.date));
+};
+
+$('#side').onclick = e => {
+  const sdel = e.target.closest('[data-sdel]');
+  if (sdel){ removeSpend(sdel.dataset.sdel); return; }
+  const sit = e.target.closest('[data-sid]');
+  if (sit){
+    const s = spending.find(x => x.id === sit.dataset.sid);
+    if (s) openSpend(s);
+    return;
+  }
+  const mtg = e.target.closest('[data-mtoggle]');
+  if (mtg){ memoToggle(mtg.dataset.mtoggle); return; }
+  const mdel = e.target.closest('[data-mdel]');
+  if (mdel){ memoRemove(mdel.dataset.mdel); return; }
+  const mopen = e.target.closest('[data-mopen]');
+  if (mopen){ openTodo(mopen.dataset.mopen); return; }
+  const tg = e.target.closest('[data-toggle]');
+  if (tg){ toggleDone(tg.dataset.toggle); return; }
+  const del = e.target.closest('[data-del]');
+  if (del){ removeEvent(del.dataset.del); return; }
+  const item = e.target.closest('[data-id]');
+  if (item){
+    const ev = events.find(x => x.id === item.dataset.id);
+    if (ev) openModal(ev);
+    return;
+  }
+  const mini = e.target.closest('[data-mini]');
+  if (mini){ anchor = parse(mini.dataset.mini); render(); }
+};
+
+$('#colors').onclick = e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  selColor = b.dataset.c;
+  markColor();
+};
+
+$('#fAllDay').onchange = toggleTimes;
+$('#fCancel').onclick = closeModal;
+$('#fSave').onclick = saveEvent;
+$('#fDel').onclick = deleteEvent;
+$('#fTitle').onkeydown = e => { if (e.key === 'Enter') saveEvent(); };
+$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+initTheme();
+buildColors();
+render();
+&lt;/script>
+&lt;/body>
+&lt;/html>
+</textarea>
+  <textarea hidden id="app-memo">&lt;!DOCTYPE html>
+&lt;html lang="ko">
+&lt;head>
+&lt;meta charset="UTF-8">
+&lt;meta name="viewport" content="width=device-width, initial-scale=1.0">
+&lt;title>하루 할 일 메모&lt;/title>
+&lt;link rel="preconnect" href="https://fonts.googleapis.com">
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+&lt;link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Gowun+Dodum&amp;family=Dancing+Script:wght@500;700&amp;display=swap" rel="stylesheet">
+&lt;style>
+/* 달력(calendar.html)과 같은 색 · 글꼴 세트 */
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --surface:#ffffff; --text:#2d2d2b; --sub:#8b8a86;
+  --line:#ededeb; --hover:#f5f5f3; --page:#f7f7f5;
+  --accent:#4f6f5c; --accent-hover:#3c5747; --on-accent:#ffffff;
+  --sun:#d9534f; --sat:#4a78a8; --shadow:rgba(0,0,0,.08); --input:#ffffff;
+  --serif:"Gowun Batang","Nanum Myeongjo","Batang",serif;
+  --script:"Dancing Script","Segoe Script","Brush Script MT",cursive;
+  --ink:#2f4a6e; /* 달마다 바뀌는 글씨 색 (스크립트에서 설정) */
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#1a1a19; --surface:#1f1f1e; --text:#e6e5e1; --sub:#9a9994;
+  --line:#33332f; --hover:#2a2a28; --page:#1a1a19;
+  --accent:#9cc3a8; --accent-hover:#b9d8c2; --on-accent:#132018;
+  --sun:#ff8a80; --sat:#8fb8e8; --shadow:rgba(0,0,0,.5); --input:#1f1f1e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Gowun Dodum","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  color:var(--text);background:var(--page);font-size:15px;line-height:1.5;
+  min-height:100vh;padding:32px 16px;
+}
+.card{
+  max-width:560px;margin:0 auto;background:var(--surface);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 12px var(--shadow);
+  overflow:hidden;
+}
+
+/* ---- 상단: 날짜 이동 버튼 (달력의 둥근 버튼 모양) ---- */
+header{padding:18px 22px 6px}
+.nav{display:flex;gap:8px;margin-bottom:14px}
+.nav a{
+  flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;
+  padding:0 12px;border:1px solid var(--line);border-radius:24px;
+  background:var(--surface);box-shadow:0 1px 3px var(--shadow);
+  color:var(--text);text-decoration:none;font-size:14px;white-space:nowrap;
+}
+.nav a:hover{background:var(--hover);box-shadow:0 2px 6px var(--shadow)}
+.nav a.cal{color:var(--accent)}
+
+/* ---- 배너: 달력처럼 필기체 글씨 + 달별 그림 ---- */
+.banner{display:flex;align-items:stretch;gap:16px}
+.banner-text{display:flex;flex-direction:column;justify-content:center;min-width:150px}
+.banner-text .en{font-family:var(--script);font-size:40px;font-weight:700;line-height:1;color:var(--ink)}
+html[data-theme="dark"] .banner-text .en,
+html[data-theme="dark"] .empty .en{color:color-mix(in srgb, var(--ink) 50%, #ffffff)} /* 어두운 배경에서도 잘 보이게 */
+.banner-text .ko{font-family:var(--serif);font-size:14px;color:var(--sub);margin-top:8px;padding-left:3px}
+.banner-text .ko .sun{color:var(--sun)}
+.banner-text .ko .sat{color:var(--sat)}
+.banner-art{flex:1;height:104px;border-radius:14px;overflow:hidden;min-width:0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.banner-art svg{width:100%;height:100%;display:block}
+
+/* ---- 제목 줄 ---- */
+.title-row{display:flex;align-items:baseline;justify-content:space-between;padding:18px 22px 4px}
+h1{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+h1 small{font-family:var(--script);font-size:17px;font-weight:500;color:var(--sub);margin-left:6px;letter-spacing:0}
+.badge{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:12px;padding:1px 10px;font-variant-numeric:tabular-nums}
+
+/* ---- 입력 ---- */
+.add{display:flex;gap:8px;padding:10px 22px 14px}
+.add input{
+  flex:1;min-width:0;font:inherit;font-size:16px; /* 16px: 아이폰 자동 확대 방지 */
+  padding:10px 16px;border:1px solid var(--line);border-radius:24px;
+  background:var(--input);color:var(--text);outline:none;
+}
+.add input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent)}
+button{font:inherit;cursor:pointer}
+.primary{
+  background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);
+  border-radius:24px;padding:0 20px;min-height:44px;white-space:nowrap;
+  box-shadow:0 1px 3px var(--shadow);
+}
+.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+
+/* ---- 할 일 목록: 공책 줄 느낌 ---- */
+ul{list-style:none;padding:0 14px 6px}
+li{display:flex;align-items:center;gap:6px;padding:2px 8px;border-bottom:1px dashed var(--line);border-radius:6px}
+li:last-child{border-bottom:none}
+li:hover{background:var(--hover)}
+li label{flex:1;min-width:0;display:flex;align-items:center;gap:12px;cursor:pointer;padding:10px 0}
+li input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;width:22px;height:22px;flex-shrink:0;cursor:pointer;
+  border:2px solid var(--accent);border-radius:50%;background:var(--input);
+  display:grid;place-items:center;transition:background .15s;
+}
+li input[type=checkbox]::after{content:"✓";font-size:13px;line-height:1;color:var(--on-accent);opacity:0}
+li input[type=checkbox]:checked{background:var(--accent)}
+li input[type=checkbox]:checked::after{opacity:1}
+li input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+li .text{word-break:break-word}
+li.done .text{text-decoration:line-through;color:var(--sub)}
+.del{
+  border:none;background:none;color:var(--sub);font-size:16px;line-height:1;
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;opacity:.6;
+}
+li:hover .del{opacity:1}
+.del:hover{color:var(--sun);background:var(--surface)}
+.empty{padding:22px 24px 26px;text-align:center;color:var(--sub);font-size:14px}
+.empty .en{display:block;font-family:var(--script);font-size:24px;color:var(--ink);opacity:.8;margin-bottom:2px}
+
+/* ---- 아래: 진행 막대 ---- */
+footer{padding:12px 22px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--sub);background:var(--bg)}
+.progress{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:6px}
+.progress span{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+
+/* 달력의 ToDo 팝업 안에 들어갔을 때 (memo.html?popup=1) */
+html.popup body{padding:0;min-height:0}
+html.popup .card{border:none;border-radius:0;box-shadow:none;max-width:none;min-height:100vh}
+html.popup .nav{margin-right:44px} /* 오른쪽 위 ✕ 닫기 버튼 자리 */
+html.popup .nav a.cal{display:none}
+
+@media (max-width:600px){
+  body{padding:0}
+  .card{border:none;border-radius:0;box-shadow:none;min-height:100vh}
+  header,.title-row,.add,footer{padding-left:16px;padding-right:16px}
+  ul{padding:0 6px 6px}
+}
+@media (max-width:440px){
+  .banner{flex-direction:column;gap:10px}
+  .banner-art{flex:none;height:84px}
+  .banner-text .en{font-size:34px}
+}
+&lt;/style>
+&lt;/head>
+&lt;body>
+&lt;main class="card">
+  &lt;header>
+    &lt;nav class="nav" aria-label="날짜 이동">
+      &lt;a id="prevDay" href="#">‹ 전날&lt;/a>
+      &lt;a id="nextDay" href="#">다음 날 ›&lt;/a>
+      &lt;a class="cal" href="calendar.html">달력&lt;/a>
+    &lt;/nav>
+    &lt;div class="banner">
+      &lt;div class="banner-text">
+        &lt;span class="en" id="dayEn">&lt;/span>
+        &lt;span class="ko" id="today">&lt;/span>
+      &lt;/div>
+      &lt;div class="banner-art" id="art" aria-hidden="true">&lt;/div>
+    &lt;/div>
+  &lt;/header>
+
+  &lt;div class="title-row">
+    &lt;h1>하루 할 일&lt;small>to do&lt;/small>&lt;/h1>
+    &lt;span class="badge" id="badge">&lt;/span>
+  &lt;/div>
+
+  &lt;form class="add" id="addForm" autocomplete="off">
+    &lt;input id="newText" type="text" placeholder="할 일을 입력하세요" maxlength="200" aria-label="할 일 입력">
+    &lt;button class="primary" type="submit">추가&lt;/button>
+  &lt;/form>
+
+  &lt;ul id="list">&lt;/ul>
+  &lt;p class="empty" id="empty">&lt;span class="en">a fresh page&lt;/span>이 날의 할 일을 추가해 보세요 ✏️&lt;/p>
+
+  &lt;footer>
+    &lt;div class="progress" aria-hidden="true">&lt;span id="bar">&lt;/span>&lt;/div>
+    &lt;div id="count">&lt;/div>
+  &lt;/footer>
+&lt;/main>
+
+&lt;!-- 그림에 쓰는 수채화 느낌 필터 -->
+&lt;svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  &lt;defs>
+    &lt;filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      &lt;feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="noise"/>
+      &lt;feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    &lt;/filter>
+    &lt;filter id="grain" x="0" y="0" width="100%" height="100%">
+      &lt;feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      &lt;feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.16 0"/>
+    &lt;/filter>
+    &lt;filter id="soft" x="-20%" y="-60%" width="140%" height="220%">
+      &lt;feGaussianBlur stdDeviation="10"/>
+    &lt;/filter>
+  &lt;/defs>
+&lt;/svg>
+
+&lt;script>
+(function(){
+  /* ---- 테마: 달력에서 고른 값을 읽기만 함 ---- */
+  var saved = null;
+  try { saved = localStorage.getItem('simple-calendar-theme'); } catch(e){}
+  var theme = saved || (window.matchMedia &amp;&amp; matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = theme;
+
+  /* ---- 날짜 (한국 시간 기준) ---- */
+  var TZ = 'Asia/Seoul';
+  function todayStr(){
+    // en-CA 형식은 YYYY-MM-DD
+    return new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+  }
+  /* 주소의 ?date=YYYY-MM-DD 값을 읽음. 없거나 잘못된 값이면 오늘 날짜 */
+  function validDate(s){
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false;
+    var p = s.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return d.getUTCFullYear() === +p[0] &amp;&amp; d.getUTCMonth() === +p[1] - 1 &amp;&amp; d.getUTCDate() === +p[2];
+  }
+  var params = new URLSearchParams(window.__query || location.search);
+  var urlDate = params.get('date');
+
+  /* 팝업 모드: 달력 안에 띄워졌을 때 */
+  var popup = params.get('popup') === '1' &amp;&amp; window.parent !== window;
+  if (popup) {
+    document.documentElement.classList.add('popup');
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') window.parent.postMessage('closeTodo', '*');
+    });
+  }
+  var fromUrl = validDate(urlDate);
+  var dateKey = fromUrl ? urlDate : todayStr();
+
+  /* 전날 · 다음 날 링크 */
+  function shiftDate(ds, n){
+    var p = ds.split('-');
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
+    return d.toISOString().slice(0, 10);
+  }
+  function renderNav(){
+    var extra = popup ? 'popup=1&amp;' : ''; // 팝업 안에서 날짜를 넘겨도 팝업 모양 유지
+    document.getElementById('prevDay').href = 'memo.html?' + extra + 'date=' + shiftDate(dateKey, -1);
+    document.getElementById('nextDay').href = 'memo.html?' + extra + 'date=' + shiftDate(dateKey, 1);
+  }
+
+  /* ---- 배너 그림: 달력과 같은 달별 풍경 (숫자로만 만든 SVG) ---- */
+  // 달력과 같은 월별 글씨 색
+  var MONTH_INK = ['#34417a','#5b7fa6','#5f8f50','#d07a90','#7a9a3a','#3f7a5a','#3c86a8','#4a3f7a','#b8892f','#c8622e','#9a6b3a','#2f4a6e'];
+  var DAY_EN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  /* 달력(calendar.html)과 같은 달별 그림. 메모 앱은 한 파일 규칙이라 그대로 복사해 둠.
+     움직임 CSS는 넣지 않았으므로 그림은 멈춰 있음. */
+const AW = 900, AH = 180;
+function rand(seed){ let s = (seed * 9301 + 49297) % 233280 + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function n1(v){ return Math.round(v * 10) / 10; }
+function pick(r, arr){ return arr[Math.floor(r() * arr.length)]; }
+function frame(bg, body, top){
+  return `&lt;svg viewBox="0 0 ${AW} ${AH}" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">` +
+    bg + `&lt;g filter="url(#wob)">${body}&lt;/g>` + (top || '') +
+    `&lt;rect width="${AW}" height="${AH}" filter="url(#grain)"/>&lt;/svg>`;
+}
+function sky(id, c1, c2){
+  return `&lt;defs>&lt;linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">&lt;stop offset="0" stop-color="${c1}"/>&lt;stop offset="1" stop-color="${c2}"/>&lt;/linearGradient>&lt;/defs>` +
+         `&lt;rect width="${AW}" height="${AH}" fill="url(#${id})"/>`;
+}
+function flat(c){ return `&lt;rect width="${AW}" height="${AH}" fill="${c}"/>`; }
+function starField(seed, count, color, maxY){
+  const r = rand(seed); let h = '';
+  for (let i = 0; i &lt; count; i++){
+    const x = n1(r() * AW), y = n1(r() * maxY);
+    if (r() > 0.9){
+      const s = n1(3 + r() * 3), q = n1(s * .25);
+      h += `&lt;path d="M${x} ${n1(y-s)}L${n1(x+q)} ${n1(y-q)}L${n1(x+s)} ${y}L${n1(x+q)} ${n1(y+q)}L${x} ${n1(y+s)}L${n1(x-q)} ${n1(y+q)}L${n1(x-s)} ${y}L${n1(x-q)} ${n1(y-q)}Z" fill="${color}"/>`;
+    } else {
+      h += `&lt;circle cx="${x}" cy="${y}" r="${n1(.5 + r() * 1.3)}" fill="${color}" opacity="${n1(.45 + r() * .55)}"/>`;
+    }
+  }
+  return h;
+}
+function dots(seed, count, color, rMin, rMax, yMin, yMax, op){
+  const r = rand(seed); let h = '';
+  for (let i = 0; i &lt; count; i++)
+    h += `&lt;circle cx="${n1(r()*AW)}" cy="${n1(yMin + r()*(yMax-yMin))}" r="${n1(rMin + r()*(rMax-rMin))}" fill="${color}" opacity="${op || .85}"/>`;
+  return h;
+}
+function pine(x, base, h, c, snow){
+  const w = h * .42, t = v => n1(base - h * v), X = d => n1(x + d);
+  let p = `&lt;rect x="${X(-h*.03)}" y="${t(.16)}" width="${n1(h*.06)}" height="${n1(h*.16)}" fill="#6b4f3a"/>` +
+    `&lt;path d="M${n1(x)} ${t(1)}L${X(w*.55)} ${t(.6)}L${X(-w*.55)} ${t(.6)}Z` +
+    `M${n1(x)} ${t(.82)}L${X(w*.78)} ${t(.38)}L${X(-w*.78)} ${t(.38)}Z` +
+    `M${n1(x)} ${t(.62)}L${X(w)} ${t(.14)}L${X(-w)} ${t(.14)}Z" fill="${c}"/>`;
+  if (snow) p += `&lt;path d="M${n1(x)} ${t(1)}L${X(w*.19)} ${t(.86)}L${X(-w*.19)} ${t(.86)}Z` +
+    `M${n1(x)} ${t(.82)}L${X(w*.21)} ${t(.7)}L${X(-w*.21)} ${t(.7)}Z` +
+    `M${n1(x)} ${t(.62)}L${X(w*.25)} ${t(.5)}L${X(-w*.25)} ${t(.5)}Z" fill="#f7f9fc"/>`;
+  return p;
+}
+function pineRow(seed, c, base, hMin, hMax, step){
+  const r = rand(seed); let h = '';
+  for (let x = -10; x &lt; AW + 20; x += step * (.7 + r() * .6)) h += pine(n1(x), base, hMin + r() * (hMax - hMin), c);
+  return h;
+}
+function roundTree(r, x, base, h, cols){
+  let p = `&lt;path d="M${x-4} ${base}L${x-2} ${n1(base-h*.55)}L${x+2} ${n1(base-h*.55)}L${x+4} ${base}Z" fill="#7a5040"/>`;
+  const cy = base - h * .66;
+  for (let i = 0; i &lt; 8; i++)
+    p += `&lt;circle cx="${n1(x + (r()-.5) * h * .5)}" cy="${n1(cy + (r()-.5) * h * .4)}" r="${n1(h * (.15 + r() * .1))}" fill="${pick(r, cols)}" opacity=".92"/>`;
+  return p;
+}
+function leaf(x, y, s, rot, c){
+  return `&lt;g transform="translate(${n1(x)} ${n1(y)}) rotate(${Math.round(rot)}) scale(${n1(s)})">` +
+    `&lt;path d="M0 -10C7 -6 7 5 0 10C-7 5 -7 -6 0 -10Z" fill="${c}"/>&lt;path d="M0 -9V12" stroke="rgba(60,40,20,.35)" stroke-width="1" fill="none"/>&lt;/g>`;
+}
+function maple(x, y, s, rot, c){
+  return `&lt;g transform="translate(${n1(x)} ${n1(y)}) rotate(${Math.round(rot)}) scale(${n1(s)})">` +
+    `&lt;path d="M0 -12L3 -5L9 -7L6 0L11 3L4 4L3 10L0 6L-3 10L-4 4L-11 3L-6 0L-9 -7L-3 -5Z" fill="${c}"/>&lt;path d="M0 -8V15" stroke="rgba(60,40,20,.35)" stroke-width="1" fill="none"/>&lt;/g>`;
+}
+function flower(x, y, r, c, center){
+  let p = '';
+  for (let i = 0; i &lt; 5; i++){
+    const a = i * Math.PI * 2 / 5;
+    p += `&lt;circle cx="${n1(x + Math.cos(a) * r)}" cy="${n1(y + Math.sin(a) * r)}" r="${n1(r * .85)}" fill="${c}"/>`;
+  }
+  return p + `&lt;circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r * .6)}" fill="${center}"/>`;
+}
+function cloud(x, y, s, c){
+  return `&lt;g fill="${c}" transform="translate(${x} ${y}) scale(${s})">&lt;ellipse cx="0" cy="6" rx="38" ry="10"/>&lt;circle cx="-14" cy="0" r="12"/>&lt;circle cx="6" cy="-6" r="16"/>&lt;circle cx="22" cy="2" r="10"/>&lt;/g>`;
+}
+function wave(y, amp, len, color, phase){
+  let d = `M${-phase} ${y}`;
+  for (let x = -phase; x &lt; AW + len; x += len) d += `q${len/4} ${-amp} ${len/2} 0t${len/2} 0`;
+  return `&lt;path d="${d}V${AH}H${-phase}Z" fill="${color}"/>`;
+}
+
+/* ---------- 그림 움직임 도우미 (위 CSS의 .a 규칙과 짝) ----------
+   frame(bg, body, top) 중 body는 수채화 필터가 걸려 있어 움직이면 무거우므로,
+   움직이는 것은 bg(뒤쪽) 또는 top(앞쪽)에 넣는다. */
+function A(cls, vars, inner){
+  const st = Object.entries(vars || {}).map(([k, v]) => `--${k}:${v}`).join(';');
+  return `&lt;g class="a ${cls}"${st ? ` style="${st}"` : ''}>${inner}&lt;/g>`;
+}
+/* 같은 그림을 h만큼 위에 하나 더 붙여 끝없이 떨어지게 */
+function fallLoop(content, h, dur, dl){
+  return A('fall', { dy: h + 'px', d: dur + 's', dl: (dl || 0) + 's' },
+    content + `&lt;g transform="translate(0 ${-h})">${content}&lt;/g>`);
+}
+function snowfall(seed, count, rMin, rMax, dur){
+  return A('drift', { d: '7s', sx: '10px', dl: -(seed % 7) + 's' },
+    fallLoop(dots(seed, count, '#ffffff', rMin, rMax, 0, AH, .9), AH, dur));
+}
+function twinkles(seed, count, color, maxY){
+  let h = '';
+  for (let k = 0; k &lt; 3; k++)
+    h += A('twinkle', { d: n1(2.2 + k * .9) + 's', dl: n1(-k * .7) + 's' }, starField(seed + k, Math.ceil(count / 3), color, maxY));
+  return h;
+}
+/* 옆으로 끝없이 흐르는 물결 */
+function waveLoop(y, amp, len, color, dur, rev){
+  let d = `M${-2 * len} ${y}`;
+  for (let x = -2 * len; x &lt; AW + len; x += len) d += `q${len/4} ${-amp} ${len/2} 0t${len/2} 0`;
+  return A('slide', { d: dur + 's', dx: (rev ? -len : len) + 'px' }, `&lt;path d="${d}V${AH}H${-2 * len}Z" fill="${color}"/>`);
+}
+
+const ART = [
+  /* 1월 · 우주에서 본 지구 — 별이 반짝이고 혜성이 지나감 */
+  () => frame(flat('#141a35') +
+      `&lt;ellipse cx="300" cy="60" rx="260" ry="40" fill="#6b5fb0" opacity=".25" filter="url(#soft)"/>` +
+      twinkles(125, 60, '#ffffff', 180) +
+      A('shoot', { d: '12s', dl: '-2s', sx: '330px', sy: '110px' },
+        `&lt;defs>&lt;linearGradient id="comet" gradientUnits="userSpaceOnUse" x1="160" y1="92" x2="250" y2="122">&lt;stop offset="0" stop-color="#bfe3ff" stop-opacity="0"/>&lt;stop offset="1" stop-color="#e8f6ff"/>&lt;/linearGradient>&lt;/defs>` +
+        `&lt;path d="M160 92L250 122" stroke="url(#comet)" stroke-width="4" stroke-linecap="round"/>&lt;circle cx="250" cy="122" r="3.5" fill="#f2fbff"/>`),
+    starField(121, 140, '#ffffff', 180) +
+    `&lt;defs>&lt;clipPath id="earthClip">&lt;circle cx="450" cy="92" r="52"/>&lt;/clipPath>` +
+    `&lt;radialGradient id="earthShade" cx=".35" cy=".35" r=".75">&lt;stop offset="0" stop-color="#fff" stop-opacity=".25"/>&lt;stop offset=".6" stop-color="#000" stop-opacity="0"/>&lt;stop offset="1" stop-color="#000" stop-opacity=".4"/>&lt;/radialGradient>&lt;/defs>` +
+    `&lt;circle cx="450" cy="92" r="62" fill="#7fc4ff" opacity=".15"/>&lt;circle cx="450" cy="92" r="52" fill="#3e7fc8"/>` +
+    `&lt;g clip-path="url(#earthClip)" fill="#6db36a">&lt;path d="M405 60Q425 45 445 58Q460 70 448 85Q430 92 420 110Q404 100 402 82Q398 70 405 60Z"/>&lt;path d="M465 95Q490 88 500 105Q495 130 470 138Q458 120 465 95Z"/>&lt;path d="M470 50Q490 48 495 62Q482 70 468 62Z"/>&lt;/g>` +
+    `&lt;g clip-path="url(#earthClip)" fill="#fff" opacity=".7">&lt;ellipse cx="430" cy="72" rx="18" ry="4"/>&lt;ellipse cx="480" cy="118" rx="14" ry="3"/>&lt;ellipse cx="455" cy="44" rx="20" ry="4"/>&lt;/g>` +
+    `&lt;circle cx="450" cy="92" r="52" fill="url(#earthShade)"/>` +
+    `&lt;ellipse cx="760" cy="58" rx="42" ry="10" fill="none" stroke="#f1d2a0" stroke-width="3" transform="rotate(-15 760 58)"/>` +
+    `&lt;circle cx="760" cy="58" r="22" fill="#e2a35c"/>&lt;path d="M741 52H779M739 62H781" stroke="#c98545" stroke-width="2.5" opacity=".6"/>` +
+    `&lt;path d="M718 58A42 10 0 0 0 802 58" fill="none" stroke="#f1d2a0" stroke-width="3" transform="rotate(-15 760 58)"/>` +
+    `&lt;circle cx="140" cy="50" r="15" fill="#dcd8cf"/>&lt;circle cx="135" cy="46" r="3" fill="#c4bfb4"/>&lt;circle cx="146" cy="55" r="2.2" fill="#c4bfb4"/>` +
+    `&lt;circle cx="625" cy="140" r="8" fill="#8fb3e8"/>`),
+
+  /* 2월 · 자작나무 숲과 여우 — 여우가 걸어가고 눈이 내림 */
+  () => {
+    const r = rand(21); let birch = '';
+    for (const x of [70, 135, 215, 300, 610, 690, 770, 845]){
+      birch += `&lt;rect x="${x}" y="0" width="9" height="170" fill="#f7f5ef" stroke="#cfc9bc" stroke-width=".6"/>`;
+      for (let k = 0; k &lt; 6; k++) birch += `&lt;rect x="${x + (r() > .5 ? 0 : 4)}" y="${n1(10 + r() * 150)}" width="${n1(3 + r() * 3)}" height="2" fill="#3e3a36"/>`;
+      birch += `&lt;path d="M${x+9} ${n1(40 + r()*40)}l${n1(14 + r()*10)} -${n1(10 + r()*10)}" stroke="#8a8378" stroke-width="1.5"/>`;
+    }
+    const leg = (x, y, dl) => A('leg', { d: '.8s', dl: dl + 's', r: '22deg' },
+      `&lt;path d="M${x} ${y}v8" stroke="#4a3022" stroke-width="3.5" stroke-linecap="round"/>`);
+    const fox = A('walk', { d: '36s', dl: '-12s', x0: '-560px', x1: '560px' },
+      `&lt;g filter="url(#wob)">` + A('bob', { d: '.4s', by: '1.2px' },
+        `&lt;g transform="translate(455 158)">` +
+          leg(-26, -4, 0) + leg(-16, -3, -.4) + leg(-2, -4, 0) + leg(6, -5, -.4) +
+          A('tail', { d: '1.6s', r: '8deg' },
+            `&lt;path d="M-30 -6Q-58 -8 -66 -28Q-48 -22 -32 -14Z" fill="#d9773a"/>&lt;path d="M-66 -28Q-63 -18 -55 -15Q-60 -23 -66 -28Z" fill="#fff"/>`) +
+          `&lt;ellipse cx="-12" cy="-14" rx="23" ry="12" fill="#d9773a"/>` +
+          `&lt;path d="M4 -20L24 -34L20 -16L32 -11L8 -6Z" fill="#d9773a"/>&lt;path d="M9 -28L13 -40L18 -29Z" fill="#a9552a"/>` +
+          `&lt;path d="M20 -16L32 -11L18 -9Z" fill="#fff"/>&lt;circle cx="18" cy="-22" r="1.6" fill="#2b2b2b"/>` +
+        `&lt;/g>`) + `&lt;/g>`);
+    return frame(flat('#e3ecf4'),
+      `&lt;path d="M0 120Q220 90 450 118T900 108V180H0Z" fill="#d2deea"/>` + birch +
+      `&lt;path d="M0 155Q300 138 600 158T900 150V180H0Z" fill="#fbfcfe"/>`,
+      snowfall(22, 40, .8, 1.8, 18) + fox + snowfall(24, 35, 1.6, 2.8, 11));
+  },
+
+  /* 3월 · 봄비와 새싹 — 비가 내리고 새싹이 흔들림 */
+  () => {
+    const r = rand(31); let rain = '', sprouts = '';
+    for (let i = 0; i &lt; 90; i++){
+      const x = n1(r() * AW), y = n1(40 + r() * 90);
+      rain += `&lt;path d="M${x} ${y}l-3 9" stroke="#a9bfd1" stroke-width="1.6" stroke-linecap="round"/>`;
+    }
+    for (let x = 25; x &lt; AW; x += 40 + r() * 20){
+      const h = 18 + r() * 24, top = n1(148 - h), X = n1(x);
+      const s = `&lt;path d="M${X} 150Q${n1(x+4)} ${n1(148-h/2)} ${X} ${top}" stroke="#6a9a50" stroke-width="2.5" fill="none"/>` +
+        `&lt;ellipse cx="${n1(x-7)}" cy="${n1(top+5)}" rx="7" ry="3.5" fill="#86b96d" transform="rotate(-25 ${n1(x-7)} ${n1(top+5)})"/>` +
+        `&lt;ellipse cx="${n1(x+7)}" cy="${n1(top+3)}" rx="7" ry="3.5" fill="#86b96d" transform="rotate(25 ${n1(x+7)} ${n1(top+3)})"/>` +
+        (r() > .65 ? `&lt;circle cx="${X}" cy="${top}" r="4" fill="${pick(r, ['#f2a7b5', '#f6d06b', '#c9b3e6'])}"/>` : '');
+      sprouts += A('sway', { d: n1(2.6 + r() * 1.6) + 's', dl: n1(-r() * 3) + 's', r: '5deg' }, s);
+    }
+    return frame(flat('#f7f2e6') +
+        A('drift', { d: '20s', sx: '30px' }, cloud(150, 32, 1, '#e7e1d3')) +
+        A('drift', { d: '26s', sx: '40px', dl: '-9s' }, cloud(500, 24, 1.3, '#e7e1d3')) +
+        A('drift', { d: '22s', sx: '30px', dl: '-15s' }, cloud(790, 40, .9, '#e7e1d3')),
+      `&lt;path d="M0 148Q450 136 900 150V180H0Z" fill="#a9805f"/>` + dots(32, 40, '#8a6648', 1, 2, 155, 178, .7),
+      `&lt;defs>&lt;clipPath id="rainClip">&lt;rect x="0" y="30" width="${AW}" height="112"/>&lt;/clipPath>&lt;/defs>` +
+      `&lt;g clip-path="url(#rainClip)">${fallLoop(rain, 90, 1.2)}&lt;/g>` + sprouts);
+  },
+
+  /* 4월 · 벚꽃 나무 — 꽃잎이 흩날림 */
+  () => {
+    const r = rand(41);
+    const pinks = ['#f4b6c2', '#f7cdd6', '#ee9fb2', '#fbe0e6'];
+    function blossom(cx, cy, rx, ry, n){
+      let p = `&lt;path d="M${cx-8} 174Q${cx-4} ${cy+40} ${cx} ${cy+12}M${cx-2} ${cy+34}Q${cx-30} ${cy+18} ${cx-62} ${cy+6}M${cx} ${cy+28}Q${cx+30} ${cy+12} ${cx+56} ${cy}" stroke="#7a5a48" stroke-width="6" stroke-linecap="round" fill="none"/>`;
+      for (let i = 0; i &lt; n; i++){
+        const a = r() * Math.PI * 2, d = Math.sqrt(r());
+        p += `&lt;circle cx="${n1(cx + Math.cos(a) * rx * d)}" cy="${n1(cy + Math.sin(a) * ry * d)}" r="${n1(8 + r() * 13)}" fill="${pick(r, pinks)}" opacity=".85"/>`;
+      }
+      return p;
+    }
+    let petals = '';
+    for (let i = 0; i &lt; 45; i++){
+      const x = n1(r() * AW), y = n1(r() * AH);
+      petals += A('spin', { d: n1(3 + r() * 4) + 's' },
+        `&lt;ellipse cx="${x}" cy="${y}" rx="3.2" ry="1.8" fill="${pick(r, pinks)}" transform="rotate(${Math.round(r()*180)} ${x} ${y})"/>`);
+    }
+    return frame(flat('#fcf1f2'),
+      `&lt;path d="M0 160Q450 144 900 162V180H0Z" fill="#d6e6c4"/>` +
+      blossom(130, 95, 80, 32, 50) + blossom(770, 92, 85, 34, 55) + blossom(450, 70, 145, 50, 120),
+      A('drift', { d: '6s', sx: '18px' }, fallLoop(petals, AH, 16)));
+  },
+
+  /* 5월 · 들꽃 초원과 나비 — 나비가 날갯짓하며 날아다님 */
+  () => {
+    const r = rand(51); let fl = '', bf = '';
+    for (let i = 0; i &lt; 80; i++){
+      const x = r() * AW, y = 122 + r() * 50;
+      fl += `&lt;path d="M${n1(x)} ${n1(y)}v14" stroke="#6f9a4f" stroke-width="1.5"/>` +
+        flower(x, y, 2.5 + r() * 3, pick(r, ['#ffffff', '#f6d36b', '#c7b2ea', '#f4a28c']), pick(r, ['#f4c84a', '#e08a3c']));
+    }
+    for (const [x, y, rot, c, fx, fy, d] of [[230, 60, -15, '#f3a95c', 40, 14, 7], [560, 45, 12, '#8fb6e8', -35, 12, 8], [700, 85, -5, '#f2c94c', 30, 16, 6]])
+      bf += A('float', { d: d + 's', fx: fx + 'px', fy: fy + 'px' },
+        `&lt;g transform="translate(${x} ${y}) rotate(${rot})">` +
+        A('flap', { d: '.32s' }, `&lt;ellipse cx="-7" cy="-4" rx="8" ry="6" fill="${c}"/>&lt;ellipse cx="7" cy="-4" rx="8" ry="6" fill="${c}"/>` +
+          `&lt;ellipse cx="-5" cy="5" rx="4.5" ry="3.5" fill="${c}"/>&lt;ellipse cx="5" cy="5" rx="4.5" ry="3.5" fill="${c}"/>`) +
+        `&lt;rect x="-1" y="-7" width="2" height="15" rx="1" fill="#4a4a4a"/>&lt;/g>`);
+    return frame(flat('#f1f7ec') +
+        A('drift', { d: '24s', sx: '30px' }, cloud(120, 35, .9, '#ffffff')) +
+        A('drift', { d: '30s', sx: '40px', dl: '-12s' }, cloud(820, 28, 1.1, '#ffffff')),
+      `&lt;path d="M0 118Q240 82 480 112T900 100V180H0Z" fill="#c4dfac"/>` +
+      `&lt;path d="M0 140Q300 115 620 138T900 132V180H0Z" fill="#a6cd8b"/>` + fl,
+      bf);
+  },
+
+  /* 6월 · 햇살 가득한 초록 숲 — 햇살이 돌며 빛남 */
+  () => {
+    let rays = '';
+    for (let i = 0; i &lt; 12; i++){
+      const a = i * Math.PI / 6;
+      rays += `&lt;path d="M${n1(700 + Math.cos(a) * 32)} ${n1(48 + Math.sin(a) * 32)}L${n1(700 + Math.cos(a) * 41)} ${n1(48 + Math.sin(a) * 41)}" stroke="#f6d77a" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    return frame(flat('#e7f3ee') +
+        A('pulse', { d: '5s' }, `&lt;circle cx="700" cy="48" r="46" fill="#f6d77a" opacity=".28"/>`) +
+        A('spin', { d: '40s' }, rays) + `&lt;circle cx="700" cy="48" r="26" fill="#f6d77a"/>`,
+      `&lt;path d="M0 118L120 70L230 112L360 52L500 115L620 70L760 110L880 64L900 72V180H0Z" fill="#c4dccf"/>` +
+      pineRow(41, '#8dbb9b', 128, 38, 58, 28) + `&lt;path d="M0 124H900V180H0Z" fill="#a9cdb5"/>` +
+      pineRow(42, '#5a9474', 152, 52, 78, 36) + `&lt;path d="M0 148H900V180H0Z" fill="#7fb08c"/>` +
+      pineRow(43, '#2f6a4c', 186, 70, 105, 58));
+  },
+
+  /* 7월 · 여름 바다와 고래 — 물결이 흐르고 배가 흔들리고 고래 꼬리가 들어갔다 나옴 */
+  () => frame(sky('skyJul', '#fff6e6', '#fde0bd') +
+      A('drift', { d: '28s', sx: '40px' }, cloud(160, 38, 1, '#ffffff')) +
+      A('drift', { d: '34s', sx: '50px', dl: '-14s' }, cloud(760, 30, 1.2, '#ffffff')) +
+      A('pulse', { d: '6s' }, `&lt;circle cx="450" cy="92" r="50" fill="#f6b860" opacity=".3"/>`) +
+      `&lt;circle cx="450" cy="92" r="34" fill="#f6b860"/>` +
+      A('drift', { d: '16s', sx: '25px' },
+        `&lt;path d="M600 42q6 -6 12 0q6 -6 12 0M640 58q5 -5 10 0q5 -5 10 0M300 36q5 -5 10 0q5 -5 10 0" stroke="#6b6b6b" fill="none" stroke-width="1.5"/>`),
+    '',
+    waveLoop(96, 5, 80, '#a9d4df', 9) +
+    A('drift', { d: '18s', sx: '30px' }, A('boat', { d: '3.2s' },
+      `&lt;path d="M205 96H247L239 104H213Z" fill="#c8623e"/>&lt;path d="M226 96V62" stroke="#6b4f3a" stroke-width="2"/>&lt;path d="M228 64L248 92H228Z" fill="#ffffff"/>&lt;path d="M224 70L208 92H224Z" fill="#f4efe6"/>`)) +
+    waveLoop(110, 6, 110, '#7dbbd0', 11, true) +
+    A('dive', { d: '11s' }, `&lt;path d="M640 130Q635 112 618 100Q636 103 643 113Q650 103 668 100Q651 112 646 130Z" fill="#2f6f8f"/>`) +
+    waveLoop(128, 7, 90, '#5aa1bf', 7) + waveLoop(150, 8, 130, '#3c86a8', 10, true)),
+
+  /* 8월 · 은하수 아래 캠핑 — 별이 반짝이고 별똥별이 떨어지고 텐트 불빛이 일렁임 */
+  () => frame(sky('skyAug', '#171b38', '#46376a') +
+      `&lt;ellipse cx="450" cy="70" rx="470" ry="26" fill="#d8cfff" opacity=".2" filter="url(#soft)" transform="rotate(-8 450 70)"/>` +
+      twinkles(53, 60, '#ffffff', 150) +
+      A('shoot', { d: '7s', dl: '-1s', sx: '180px', sy: '52px' },
+        `&lt;defs>&lt;linearGradient id="shoot" gradientUnits="userSpaceOnUse" x1="630" y1="26" x2="720" y2="52">&lt;stop offset="0" stop-color="#fff" stop-opacity="0"/>&lt;stop offset="1" stop-color="#fff"/>&lt;/linearGradient>&lt;/defs>` +
+        `&lt;path d="M630 26L720 52" stroke="url(#shoot)" stroke-width="2" stroke-linecap="round"/>&lt;circle cx="720" cy="52" r="2.2" fill="#fff"/>`),
+    starField(51, 150, '#ffffff', 150) + starField(52, 60, '#fff3c9', 120) +
+    `&lt;path d="M0 140L90 100L170 132L280 86L390 138L470 112L560 140L680 92L790 135L900 104V180H0Z" fill="#2c2850"/>` +
+    `&lt;path d="M0 160Q220 140 450 158T900 150V180H0Z" fill="#1d1a36"/>` +
+    pine(380, 162, 40, '#141229') + pine(405, 164, 30, '#141229') + pine(560, 160, 46, '#141229') + pine(590, 163, 32, '#141229'),
+    A('flicker', { d: '1.8s' }, `&lt;circle cx="470" cy="150" r="42" fill="#ffcf73" opacity=".16"/>`) +
+    `&lt;path d="M445 163L470 128L495 163Z" fill="#f2b45c"/>` +
+    A('flicker', { d: '2.3s', dl: '-.7s' }, `&lt;path d="M470 128L462 163H478Z" fill="#ffe2a0"/>`)),
+
+  /* 9월 · 보름달과 억새 — 달이 천천히 떠오르고 억새가 바람에 흔들림 */
+  () => {
+    const r = rand(61); let grass = '';
+    for (let i = 0; i &lt; 55; i++){
+      const x = r() * AW, h = 45 + r() * 50, lean = (r() - .5) * 40;
+      const tx = n1(x + lean), ty = n1(182 - h);
+      grass += A('sway', { d: n1(3 + r() * 2) + 's', dl: n1(-r() * 4) + 's', r: '3deg' },
+        `&lt;path d="M${n1(x)} 182Q${n1(x + lean * .3)} ${n1(182 - h * .6)} ${tx} ${ty}" stroke="#cdbb92" stroke-width="1.5" fill="none"/>` +
+        `&lt;ellipse cx="${tx}" cy="${ty}" rx="3.5" ry="13" fill="#efe1bd" opacity=".85" transform="rotate(${Math.round(lean * 1.2)} ${tx} ${ty})"/>`);
+    }
+    return frame(sky('skySep', '#2e3a60', '#7b7aa0') +
+        starField(62, 35, '#fff3d0', 110) + twinkles(64, 24, '#fff3d0', 110) +
+        A('rise', { d: '40s', my: '34px' },
+          A('pulse', { d: '5s' }, `&lt;circle cx="450" cy="66" r="62" fill="#f7dc8e" opacity=".18"/>`) +
+          `&lt;circle cx="450" cy="66" r="40" fill="#f6d98a"/>` +
+          `&lt;circle cx="437" cy="57" r="7" fill="#e9c672" opacity=".6"/>&lt;circle cx="462" cy="76" r="5" fill="#e9c672" opacity=".6"/>&lt;circle cx="455" cy="52" r="3" fill="#e9c672" opacity=".6"/>`) +
+        A('drift', { d: '45s', sx: '160px' }, `&lt;ellipse cx="450" cy="72" rx="70" ry="7" fill="#c9c3dd" opacity=".45"/>`),
+      `&lt;path d="M0 145Q240 115 470 142T900 132V180H0Z" fill="#283152"/>`,
+      grass);
+  },
+
+  /* 10월 · 단풍 숲 — 단풍잎이 흔들리며 떨어짐 */
+  () => {
+    const r = rand(71), cols = ['#e0843f', '#c9532e', '#f0b44c', '#d96c3a', '#b8442a'];
+    let trees = '', leaves = '';
+    [[60, 150, 95], [165, 155, 120], [280, 150, 100], [395, 158, 130], [520, 152, 105], [635, 156, 125], [745, 150, 100], [855, 155, 118]]
+      .forEach(([x, b, h]) => trees += roundTree(r, x, b, h, cols));
+    for (let i = 0; i &lt; 30; i++)
+      leaves += A('rock', { d: n1(2.5 + r() * 2) + 's', dl: n1(-r() * 3) + 's', r: '35deg' }, leaf(r() * AW, r() * AH, .6 + r() * .5, r() * 360, pick(r, cols)));
+    const mush = (x, s, c) => `&lt;rect x="${n1(x-2*s)}" y="${n1(168-8*s)}" width="${n1(4*s)}" height="${n1(8*s)}" rx="${n1(1.5*s)}" fill="#f3e6cf"/>` +
+      `&lt;path d="M${n1(x-8*s)} ${n1(168-7*s)}Q${x} ${n1(168-20*s)} ${n1(x+8*s)} ${n1(168-7*s)}Z" fill="${c}"/>` +
+      `&lt;circle cx="${n1(x-3*s)}" cy="${n1(168-11*s)}" r="${n1(1.3*s)}" fill="#fff"/>&lt;circle cx="${n1(x+3*s)}" cy="${n1(168-10*s)}" r="${n1(s)}" fill="#fff"/>`;
+    return frame(flat('#fcf0e2'),
+      `&lt;path d="M0 138Q300 108 600 136T900 126V180H0Z" fill="#f3d9b5"/>` + trees +
+      `&lt;path d="M0 162Q450 150 900 164V180H0Z" fill="#e6c08f"/>` +
+      mush(330, 1.2, '#c9532e') + mush(347, .8, '#d96c3a') + mush(612, 1, '#b8442a'),
+      A('drift', { d: '5s', sx: '14px' }, fallLoop(leaves, AH, 15)));
+  },
+
+  /* 11월 · 낙엽 쌓인 숲 바닥과 고슴도치 — 고슴도치가 종종걸음으로 지나감 */
+  () => {
+    const r = rand(81), cols = ['#b5652f', '#8a5a2b', '#c98f3d', '#7d7a3a', '#a33f2a', '#d4a14a'];
+    let h = '', fall = '';
+    for (let i = 0; i &lt; 66; i++){
+      const x = (i % 11) * 85 + r() * 60, y = Math.floor(i / 11) * 32 + r() * 26;
+      h += (r() > .5 ? leaf : maple)(x, y, 1.1 + r() * 1.1, r() * 360, pick(r, cols));
+    }
+    for (let i = 0; i &lt; 7; i++){
+      const x = n1(r() * AW), y = n1(r() * 170), rot = Math.round(r() * 360);
+      h += `&lt;g transform="translate(${x} ${y}) rotate(${rot})">&lt;ellipse cx="0" cy="3" rx="5" ry="6.5" fill="#b07a3e"/>&lt;path d="M-6 0Q0 -7 6 0Z" fill="#6e4a2a"/>&lt;path d="M0 -4V-7" stroke="#6e4a2a" stroke-width="1.5"/>&lt;/g>`;
+    }
+    for (let i = 0; i &lt; 7; i++)
+      fall += A('rock', { d: n1(2.5 + r() * 2) + 's', r: '40deg' }, (r() > .5 ? leaf : maple)(r() * AW, r() * AH, .9 + r() * .5, r() * 360, pick(r, cols)));
+    const leg = (x, dl) => A('leg', { d: '.7s', dl: dl + 's', r: '25deg' }, `&lt;path d="M${x} 0v5" stroke="#5a3f2a" stroke-width="3" stroke-linecap="round"/>`);
+    const hog = A('walk', { d: '70s', dl: '-35s', x0: '-520px', x1: '520px' },
+      `&lt;g filter="url(#wob)">&lt;g transform="translate(450 165)">` +
+        `&lt;ellipse cx="0" cy="3" rx="50" ry="6" fill="#000" opacity=".1"/>` +
+        leg(-30, 0) + leg(-10, -.35) + leg(14, 0) + leg(28, -.35) +
+        A('bob', { d: '.35s', by: '1px' },
+          `&lt;path d="M-44 0L-46 -10L-40 -14L-42 -24L-32 -26L-30 -36L-20 -34L-14 -42L-6 -36L2 -42L8 -34L18 -38L20 -28L30 -28L28 -18L36 -14L30 -6L36 0Z" fill="#6b4c33"/>` +
+          `&lt;path d="M22 -20Q40 -16 50 -4Q44 2 30 2L22 0Z" fill="#e7cda4"/>` +
+          `&lt;circle cx="34" cy="-11" r="2" fill="#2b2b2b"/>&lt;circle cx="50" cy="-4" r="2.6" fill="#2b2b2b"/>`) +
+      `&lt;/g>&lt;/g>`);
+    return frame(flat('#f3e4cc'), h, hog + A('drift', { d: '6s', sx: '16px' }, fallLoop(fall, AH, 18)));
+  },
+
+  /* 12월 · 별 내리는 눈 덮인 숲 — 초승달이 하늘을 가로지르고 눈이 내림 */
+  () => frame(flat('#22304f') +
+      starField(11, 80, '#f6e7b0', 125) + twinkles(13, 45, '#f6e7b0', 125) +
+      A('moon', { d: '50s', mx: '150px', my: '22px' },
+        `&lt;defs>&lt;mask id="moonMask">&lt;circle cx="690" cy="44" r="22" fill="#fff"/>&lt;circle cx="700" cy="38" r="20" fill="#000"/>&lt;/mask>&lt;/defs>` +
+        A('pulse', { d: '5s' }, `&lt;circle cx="690" cy="44" r="36" fill="#f8edc7" opacity=".12"/>`) +
+        `&lt;circle cx="690" cy="44" r="22" fill="#f8edc7" mask="url(#moonMask)"/>`),
+    `&lt;path d="M0 135Q200 95 430 130T900 118V180H0Z" fill="#c9d4e2"/>` +
+    [40, 95, 150, 745, 800, 860].map((x, i) => pine(x, 140 + (i % 2) * 6, 55 + (i % 3) * 15, '#2e4b43', true)).join('') +
+    `&lt;path d="M0 158Q260 128 520 156T900 146V180H0Z" fill="#eef2f7"/>` +
+    [230, 295, 610, 670].map((x, i) => pine(x, 168, 70 + (i % 2) * 20, '#36594d', true)).join(''),
+    snowfall(12, 45, .8, 1.8, 20) + snowfall(14, 30, 1.6, 2.8, 12))
+];
+
+  function renderDate(){
+    var p = dateKey.split('-');
+    var m = +p[1] - 1;
+    var d = new Date(Date.UTC(+p[0], m, +p[2]));
+    var dow = d.getUTCDay();
+    var names = ['일','월','화','수','목','금','토'];
+
+    document.documentElement.style.setProperty('--ink', MONTH_INK[m]);
+    document.getElementById('dayEn').textContent = DAY_EN[dow];
+
+    var el = document.getElementById('today');
+    el.textContent = p[0] + '년 ' + (+p[1]) + '월 ' + (+p[2]) + '일 ';
+    var wd = document.createElement('span');
+    wd.className = dow === 0 ? 'sun' : dow === 6 ? 'sat' : '';
+    wd.textContent = '(' + names[dow] + ')';
+    el.appendChild(wd);
+
+    document.getElementById('art').innerHTML = ART[m](); // 메모 날짜의 달에 맞는 그림
+    document.title = (+p[1]) + '월 ' + (+p[2]) + '일 할 일 메모';
+  }
+
+  /* ---- 저장소: 키 memo:YYYY-MM-DD, 값 [{id,text,done}] ---- */
+  function storageKey(){ return 'memo:' + dateKey; }
+
+  function load(){
+    try {
+      var arr = JSON.parse(localStorage.getItem(storageKey()));
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(t){ return t &amp;&amp; typeof t.text === 'string'; })
+                .map(function(t){ return { id: String(t.id), text: t.text, done: !!t.done }; });
+    } catch(e){ return []; }
+  }
+  function save(){
+    try { localStorage.setItem(storageKey(), JSON.stringify(todos)); }
+    catch(e){ alert('저장하지 못했습니다. 브라우저 저장공간을 확인해 주세요.'); }
+  }
+  function newId(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  var todos = load();
+
+  /* ---- 화면 그리기 (textContent 사용: 입력 글자가 코드로 실행되지 않음) ---- */
+  var listEl = document.getElementById('list');
+  var emptyEl = document.getElementById('empty');
+  var countEl = document.getElementById('count');
+  var badgeEl = document.getElementById('badge');
+  var barEl = document.getElementById('bar');
+
+  function render(){
+    listEl.textContent = '';
+    todos.forEach(function(t){
+      var li = document.createElement('li');
+      if (t.done) li.className = 'done';
+      li.dataset.id = t.id;
+
+      var label = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = t.done;
+      var span = document.createElement('span');
+      span.className = 'text';
+      span.textContent = t.text;
+      label.appendChild(cb);
+      label.appendChild(span);
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'del';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', '"' + t.text + '" 삭제');
+
+      li.appendChild(label);
+      li.appendChild(del);
+      listEl.appendChild(li);
+    });
+
+    var total = todos.length;
+    var done = todos.filter(function(t){ return t.done; }).length;
+    emptyEl.style.display = total ? 'none' : 'block';
+    badgeEl.textContent = done + ' / ' + total;
+    barEl.style.width = total ? Math.round(done / total * 100) + '%' : '0';
+    countEl.textContent = total ? (total + '개 중 ' + done + '개 완료' + (done === total ? ' 🎉' : '')) : '할 일 0개';
+  }
+
+  /* ---- 추가 (버튼 클릭 · Enter 둘 다 form submit) ---- */
+  var input = document.getElementById('newText');
+  document.getElementById('addForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text) { input.focus(); return; }
+    todos.push({ id: newId(), text: text, done: false });
+    save();
+    render();
+    input.value = '';
+    input.focus();
+  });
+
+  /* ---- 체크 · 삭제 ---- */
+  listEl.addEventListener('change', function(e){
+    if (e.target.type !== 'checkbox') return;
+    var id = e.target.closest('li').dataset.id;
+    todos.forEach(function(t){ if (t.id === id) t.done = e.target.checked; });
+    save();
+    render();
+  });
+  listEl.addEventListener('click', function(e){
+    var btn = e.target.closest('.del');
+    if (!btn) return;
+    var id = btn.closest('li').dataset.id;
+    todos = todos.filter(function(t){ return t.id !== id; });
+    save();
+    render();
+  });
+
+  /* ---- 자정이 지나 다시 화면을 보면 새 날짜로 전환 ---- */
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden || fromUrl) return; // 주소로 날짜를 고른 경우엔 그대로 둠
+    var now = todayStr();
+    if (now !== dateKey) { dateKey = now; todos = load(); renderDate(); renderNav(); render(); }
+  });
+
+  renderNav();
+  renderDate();
+  render();
+})();
+&lt;/script>
+&lt;/body>
+&lt;/html>
+</textarea>
+  <!--APPS-END-->
 
   <footer>
     <!-- 맨 아래 풀밭과 꽃 (밝은 모드에서만 보여요) -->
@@ -969,12 +3190,13 @@
     /* =========================================================
        JavaScript 2: 지금 보고 있는 섹션의 메뉴에 색 칠하기
        ========================================================= */
-    const links = document.querySelectorAll(".nav-links a");
+    const links = document.querySelectorAll(".nav-links a, .cal-btn");
     const sections = document.querySelectorAll("main section");
     function updateActive() {
       let current = "";
       sections.forEach(function (sec) {
-        if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+        // 화면 맨 위(메뉴 아래)를 지난 섹션 중 마지막 것이 지금 보고 있는 섹션
+        if (sec.getBoundingClientRect().top <= 120) current = sec.id;
       });
       links.forEach(function (a) {
         a.classList.toggle("active", a.getAttribute("href") === "#" + current);
@@ -1240,6 +3462,38 @@
       const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
       applyTheme(next);
       try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+
+    /* =========================================================
+       JavaScript: 📅 캘린더 크게 보기 (전체 화면, Esc로 돌아와요)
+       ========================================================= */
+    const calFrame = document.getElementById("calendarFrame");
+
+    /* 📅 캘린더 + ToDo 메모: index.html 안에 넣어 둔 calendar.html, memo.html을 꺼내서 보여 줘요
+       (넣는 일은 Claude_Lab 폴더의 캘린더_넣기.ps1 이 해요)
+       캘린더 안에서 memo.html, calendar.html로 가는 링크는 페이지 이동 대신 이 상자 안에서 바뀌어요 */
+    const APPS = {
+      calendar: (document.getElementById("app-calendar") || {}).value,
+      memo: (document.getElementById("app-memo") || {}).value
+    };
+    const APP_BOOT = '<script>' +
+      'window.__nav=function(u,f){var w=window;while(!w.__appNav&&w.parent!==w)w=w.parent;if(w.__appNav)w.__appNav(f||window.frameElement,u)};' +
+      'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;' +
+      'var h=a.getAttribute("href");if(/^(\\.\\/)?(calendar|memo|index)\\.html/.test(h)){e.preventDefault();__nav(h);}},true);' +
+      '<\/script>';
+    window.__appNav = function (frame, url) {
+      const m = /^(?:\.\/)?(\w+)\.html(\?[^#]*)?/.exec(url || "");
+      if (!m) return;
+      if (m[1] === "index") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }   // 🏠 버튼 → 맨 위로
+      const src = APPS[m[1]];
+      if (!src || !frame) return;
+      const head = "<script>window.__query=" + JSON.stringify(m[2] || "") + ";<\/script>" + APP_BOOT;
+      frame.srcdoc = src.replace(/<head>/i, "<head>" + head);
+    };
+    window.__appNav(calFrame, "calendar.html");
+    document.getElementById("calendarFull").addEventListener("click", function () {
+      if (calFrame.requestFullscreen) calFrame.requestFullscreen();
+      else if (calFrame.webkitRequestFullscreen) calFrame.webkitRequestFullscreen();
     });
 
     /* =========================================================
