@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>유세린 | 지구를 공부하는 AI 개발자</title>
+
+  <!-- 웹 글꼴 (인터넷이 안 되면 기본 글꼴로 보여요) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!-- 페이지가 그려지기 전에 저장된 테마(밝게/어둡게)를 먼저 적용해요 -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("theme"); } catch (e) {}
+      var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (saved === "dark" || (!saved && prefersDark)) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <style>
+    /* =========================================================
+       CSS: 색, 글꼴, 배치
+       색을 바꾸고 싶으면 :root 안의 값만 바꾸면 돼요
+       ========================================================= */
+    :root {
+      --ocean-deep: #0b3a5b;   /* 깊은 바다 */
+      --ocean: #1673a8;        /* 바다 파랑 (메인 색) */
+      --sky: #f8f6f1;          /* 종이빛 배경 (캘린더와 같은 따뜻한 흰색) */
+      --leaf: #2e9e6a;         /* 초록 (포인트 색) */
+      --leaf-soft: #e3f5ec;
+      --ink: #15303f;          /* 글자색 */
+      --muted: #5b7280;        /* 보조 글자색 */
+      --card: #ffffff;
+      --radius: 20px;
+      --shadow: 0 10px 30px rgba(11, 58, 91, 0.10);
+      --heading: #0b3a5b;      /* 제목 글자색 */
+      --nav-bg: rgba(255, 255, 255, 0.85);
+      --line: rgba(11, 58, 91, 0.08);
+    }
+
+    /* 🌙 다크 모드: 버튼을 누르면 아래 색으로 바뀌어요 */
+    [data-theme="dark"] {
+      --sky: rgba(120, 160, 255, 0.10);   /* 우주 속 작은 배경(아이콘·태그) */
+      --card: #13283a;
+      --ink: #e2eef5;
+      --muted: #9db4c2;
+      --heading: #cfeaff;
+      --leaf: #5fd69b;
+      --leaf-soft: rgba(95, 214, 155, 0.14);
+      --nav-bg: rgba(4, 8, 20, 0.7);
+      --line: rgba(255, 255, 255, 0.08);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    body { transition: background 0.3s, color 0.3s; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans KR", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--sky);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+    a { color: inherit; }
+
+    /* ---------- 위쪽 메뉴 ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--nav-bg);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .logo {
+      font-weight: 900;
+      color: var(--heading);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+      overflow-x: auto;
+      margin-left: auto;
+    }
+
+    /* 오른쪽 위 다크 모드 버튼 */
+    .theme-btn {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s;
+    }
+    .theme-btn:hover { transform: rotate(20deg) scale(1.08); }
+    .theme-btn:focus-visible, .nav-links a:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+    .nav-links a {
+      display: block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.95rem;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover { background: var(--sky); color: var(--ocean); }
+    .nav-links a.active { background: var(--ocean); color: #fff; }
+
+    /* ---------- 맨 위 첫 화면 ---------- */
+    .hero {
+      background: linear-gradient(160deg, var(--ocean-deep) 0%, var(--ocean) 60%, var(--leaf) 130%);
+      color: #fff;
+      padding: 72px 20px 150px;       /* 아래쪽은 계절 그림(언덕·나무)이 보이는 자리 */
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+      gap: 40px;
+    }
+    .hero .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 6vw, 3.4rem);
+      line-height: 1.25;
+      font-weight: 900;
+    }
+    .hero h1 .hl { color: #9ff0c4; }
+    .hero p {
+      margin-top: 16px;
+      font-size: 1.1rem;
+      opacity: 0.9;
+    }
+    .hero .btn {
+      display: inline-block;
+      margin-top: 28px;
+      background: #fff;
+      color: var(--ocean-deep);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 12px 26px;
+      border-radius: 999px;
+      transition: transform 0.2s;
+    }
+    .hero .btn:hover { transform: translateY(-3px); }
+
+    /* 빙글빙글 도는 지구 (아래 JavaScript가 대륙을 움직여요) */
+    .earth-wrap { display: grid; place-items: center; }
+    .earth {
+      width: min(320px, 70vw);
+      aspect-ratio: 1;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3));
+      animation: float 6s ease-in-out infinite;
+    }
+    /* 끌어서 돌리기 (휴대폰에서 위아래로 밀면 평소처럼 스크롤돼요) */
+    .earth { cursor: grab; touch-action: pan-y; border-radius: 50%; user-select: none; }
+    .earth.dragging { cursor: grabbing; animation-play-state: paused; }
+    .earth:focus-visible { outline: 2px dashed rgba(159, 240, 196, 0.8); outline-offset: 6px; }
+    .hero .earth-hint {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      pointer-events: none;
+    }
+    .hero .earth-hint.show { opacity: 0.9; }
+    .hero .earth-hint.hide { opacity: 0; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+    /* ---------- 🎨 캘린더 같은 손그림 계절 배경 ---------- */
+    /* 첫 화면 오른쪽 위 햇살 */
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at 88% 8%, rgba(255, 236, 170, 0.3), transparent 32%);
+      pointer-events: none;
+    }
+    .hero-inner { position: relative; z-index: 2; }
+    .scene {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .scene-sky { top: 0; height: 100%; }
+    .scene-ground { bottom: -1px; height: 230px; }
+    @media (max-width: 720px) { .scene-ground { height: 170px; } }
+    .scene .front { fill: var(--sky); transition: fill 0.3s; }   /* 맨 앞 땅은 아래 배경색과 이어져요 */
+    .hero h1, .hero p { text-shadow: 0 2px 14px rgba(8, 25, 50, 0.35); }
+    .hero h1 .hl { color: var(--scene-ink, #9ff0c4); }
+
+    /* 밝은 그림(봄·여름·가을)일 때는 글자를 진하게 */
+    html:not([data-theme="dark"]) .hero.scene-light { color: #2d2d2b; }
+    html:not([data-theme="dark"]) .hero.scene-light h1,
+    html:not([data-theme="dark"]) .hero.scene-light p { text-shadow: 0 1px 12px rgba(255, 255, 255, 0.7); }
+    html:not([data-theme="dark"]) .hero.scene-light .badge,
+    html:not([data-theme="dark"]) .hero.scene-light .earth-hint {
+      background: rgba(255, 255, 255, 0.7);
+      border-color: rgba(0, 0, 0, 0.08);
+    }
+    html:not([data-theme="dark"]) .hero.scene-light .btn { background: #4f6f5c; color: #fff; }
+    html:not([data-theme="dark"]) .hero.scene-light .btn:hover { background: #3c5747; }
+
+    /* 떨어지는 나뭇잎·눈·꽃잎 캔버스 (밝은 모드에서만) */
+    #leaves {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+    [data-theme="dark"] #leaves { opacity: 0; }
+
+    /* 카드 오른쪽 위 작은 잎사귀 장식 */
+    .card { position: relative; }
+    .card:not(.contact)::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 46px;
+      height: 46px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M8 44 C 14 30 24 20 40 10' stroke='%232e9e6a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22 26 C 18 16 24 8 34 6 C 34 16 30 24 22 26Z' fill='%233fbf7f'/%3E%3Cpath d='M16 34 C 8 30 6 22 10 16 C 18 20 20 28 16 34Z' fill='%2387d4a6'/%3E%3Cpath d='M30 20 C 38 22 44 18 46 12 C 38 10 32 14 30 20Z' fill='%2387d4a6'/%3E%3C/svg%3E") no-repeat center / contain;
+      opacity: 0.22;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .card:not(.contact):hover::after { opacity: 0.45; transform: rotate(-8deg); }
+    [data-theme="dark"] .card::after { display: none; }
+
+    /* 맨 아래 풀밭과 꽃 */
+    .meadow {
+      display: block;
+      width: 100%;
+      height: 70px;
+      margin-top: 40px;
+    }
+    [data-theme="dark"] .meadow,
+    [data-theme="dark"] .scene,
+    [data-theme="dark"] .hero::before { display: none; }
+
+    /* ---------- 섹션 공통 ---------- */
+    main { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+    section { padding: 40px 0 0; scroll-margin-top: 64px; }
+    .section-head { margin-bottom: 8px; }
+    .section-head .eyebrow {
+      display: block;
+      color: var(--leaf);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+    }
+    .section-head .title {
+      display: block;
+      font-size: clamp(1.6rem, 4vw, 2.1rem);
+      font-weight: 900;
+      color: var(--heading);
+    }
+
+    /* ---------- 카테고리 열고 접기 ---------- */
+    .fold-btn {
+      all: unset;
+      box-sizing: border-box;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      cursor: pointer;
+      padding: 6px 4px 12px;
+      border-bottom: 1px solid var(--line);
+      border-radius: 6px;
+    }
+    .fold-btn:focus-visible { outline: 2px solid var(--leaf); outline-offset: 4px; }
+    .head-text { flex: 1; }
+    .fold-hint { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; white-space: nowrap; }
+    .fold-arrow {
+      width: 36px; height: 36px;
+      flex-shrink: 0;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--leaf);
+      font-size: 1.1rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2px;
+      transition: transform 0.3s ease;
+    }
+    .fold-btn:hover .fold-arrow { transform: scale(1.1); }
+    .fold.closed .fold-arrow { transform: rotate(-90deg); }
+    .fold.closed .fold-btn:hover .fold-arrow { transform: rotate(-90deg) scale(1.1); }
+    .panel {
+      overflow: hidden;
+      margin: 0 -16px;                 /* 양옆 그림자가 잘리지 않게 살짝 넓히기 */
+      transition: max-height 0.45s ease, opacity 0.3s ease;
+    }
+    .fold.closed .panel { max-height: 0; opacity: 0; }
+    .panel-inner { padding: 18px 16px 28px; }   /* 카드 그림자와 떠오르는 효과가 잘리지 않게 여유 */
+
+    /* 카드 공통 */
+    .grid { display: grid; gap: 18px; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      box-shadow: var(--shadow);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 16px 36px rgba(11, 58, 91, 0.16); }
+    .card .icon {
+      width: 52px; height: 52px;
+      display: grid; place-items: center;
+      font-size: 1.6rem;
+      border-radius: 16px;
+      background: var(--sky);
+      margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 6px; color: var(--heading); }
+    .card p { color: var(--muted); font-size: 0.97rem; }
+
+    /* 소개 카드 */
+    .about .label { font-size: 0.85rem; color: var(--muted); }
+    .about .value { font-size: 1.3rem; font-weight: 700; color: var(--heading); }
+    .about .card:nth-child(even) .icon { background: var(--leaf-soft); }
+
+    /* 관심 분야 카드: 위쪽 색 띠 */
+    .interest { border-top: 5px solid var(--ocean); }
+    .interest:nth-child(2) { border-top-color: var(--leaf); }
+    .interest:nth-child(3) { border-top-color: #34a7c9; }
+    .interest:nth-child(4) { border-top-color: #e0a63a; }
+    .interest:nth-child(5) { border-top-color: #7cbf5a; }
+    .interest .eco.nature { color: #4f9a3a; }
+    [data-theme="dark"] .interest .eco.nature { color: #9bd77f; }
+
+    /* 관심 분야 5개: 한 줄에 3개, 남은 2개는 가운데 정렬 */
+    .interests {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 18px;
+    }
+    .interests .interest { flex: 0 1 calc((100% - 36px) / 3); }
+    .interest .eco {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--leaf);
+      font-weight: 500;
+    }
+
+    /* 연락처 카드 */
+    .contact {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+      background: linear-gradient(135deg, var(--ocean-deep), var(--ocean));
+      color: #fff;
+    }
+    .contact h3 { color: #fff; font-size: 1.3rem; }
+    .contact p { color: rgba(255, 255, 255, 0.85); }
+    .contact .email { font-weight: 700; font-size: 1.1rem; }
+    .contact-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+    .contact-buttons a, .contact-buttons button {
+      font: inherit;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      padding: 11px 20px;
+      border-radius: 999px;
+    }
+    .btn-mail { background: #fff; color: var(--ocean-deep); }
+    .btn-copy { background: rgba(255, 255, 255, 0.15); color: #fff; border: 1px solid rgba(255,255,255,0.4) !important; }
+
+    /* ---------- 🌌 다크 모드 = 우주 ---------- */
+    [data-theme="dark"] body {
+      background:
+        radial-gradient(ellipse 60% 40% at 85% 15%, rgba(88, 60, 160, 0.35), transparent 70%),   /* 보랏빛 성운 */
+        radial-gradient(ellipse 50% 35% at 10% 60%, rgba(20, 110, 140, 0.30), transparent 70%),  /* 푸른 성운 */
+        radial-gradient(ellipse 45% 30% at 70% 90%, rgba(150, 50, 110, 0.20), transparent 70%),  /* 분홍 성운 */
+        linear-gradient(180deg, #03060f 0%, #070d1f 50%, #050814 100%);
+      background-attachment: fixed;
+    }
+    /* 별이 그려지는 캔버스: 다크 모드에서만 보여요 */
+    #space {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    [data-theme="dark"] #space { opacity: 1; }
+    .nav, .hero, main, footer { position: relative; z-index: 1; }
+    .nav { position: sticky; z-index: 10; }
+    /* 첫 화면 배경을 비워서 지구가 우주에 떠 있는 것처럼 */
+    [data-theme="dark"] .hero { background: transparent; }
+    [data-theme="dark"] .earth {
+      filter: drop-shadow(0 0 40px rgba(95, 195, 240, 0.45)) drop-shadow(0 20px 40px rgba(0, 0, 0, 0.5));
+    }
+    /* 카드는 살짝 투명한 유리처럼 */
+    [data-theme="dark"] .card {
+      background: rgba(18, 32, 58, 0.72);
+      border: 1px solid rgba(160, 200, 255, 0.10);
+      backdrop-filter: blur(6px);
+    }
+    [data-theme="dark"] .interest { border-top-width: 5px; }
+    [data-theme="dark"] .contact { background: linear-gradient(135deg, rgba(20, 50, 100, 0.85), rgba(60, 40, 130, 0.8)); }
+    [data-theme="dark"] .fold-arrow { background: rgba(18, 32, 58, 0.9); }
+    [data-theme="dark"] .card:hover { box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 0 0 40px;
+    }
+    footer p { padding: 0 20px; }
+    [data-theme="dark"] footer { padding-top: 56px; }
+    .meadow + p { margin-top: -6px; background: #8fd1a5; color: #1f5a3c; padding: 10px 20px 14px; }
+    [data-theme="dark"] .meadow + p { background: none; color: var(--muted); }
+    footer { padding-bottom: 0; }
+    [data-theme="dark"] footer { padding-bottom: 40px; }
+
+    /* 스크롤하면 카드가 아래에서 스르륵 올라와요 */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.show { opacity: 1; transform: none; }
+
+    /* ---------- 모바일 대응 ---------- */
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .interests .interest { flex-basis: calc((100% - 18px) / 2); }   /* 태블릿: 2개씩 */
+    }
+    @media (max-width: 720px) {
+      .hero { padding: 48px 20px 120px; }
+      .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 28px; }
+      .interests .interest { flex-basis: 100%; }                      /* 휴대폰: 1개씩 */
+      .grid-3 { grid-template-columns: 1fr; }                         /* 소개 카드도 1개씩 */
+      .earth-wrap { order: -1; }          /* 휴대폰에서는 지구가 글자 위로 */
+      .earth { width: min(200px, 55vw); }
+      .logo { display: none; }            /* 좁은 화면에서는 메뉴와 버튼만 보여요 */
+      .nav-inner { padding: 10px 12px; gap: 8px; }
+      .nav-links { margin-left: 0; }
+      .nav-links a { padding: 6px 10px; font-size: 0.9rem; }
+      .theme-btn { margin-left: auto; width: 36px; height: 36px; }
+    }
+    @media (max-width: 420px) {
+      .grid-4 { grid-template-columns: 1fr 1fr; gap: 12px; }
+      .about .card { padding: 20px 16px; }
+      .about .value { font-size: 1.1rem; }
+    }
+
+    /* 움직임 줄이기 설정을 켠 사용자는 애니메이션 없이 */
+    @media (prefers-reduced-motion: reduce) {
+      .earth { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      #leaves { display: none; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 🌌 다크 모드일 때 반짝이는 별과 별똥별이 그려지는 곳 -->
+  <canvas id="space" aria-hidden="true"></canvas>
+  <!-- 🍃 밝은 모드일 때 나뭇잎이 살랑살랑 떨어지는 곳 -->
+  <canvas id="leaves" aria-hidden="true"></canvas>
+
+  <!-- ===================== 위쪽 메뉴 ===================== -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="logo" href="#top">🌏 유세린</a>
+      <ul class="nav-links">
+        <li><a href="#about">소개</a></li>
+        <li><a href="#interests">관심 분야</a></li>
+        <li><a href="#contact">연락처</a></li>
+      </ul>
+      <!-- 다크 모드 전환 버튼 -->
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="다크 모드로 바꾸기">🌙</button>
+    </div>
+  </nav>
+
+  <!-- ===================== 첫 화면 ===================== -->
+  <header class="hero" id="top">
+    <!-- 🎨 캘린더처럼 손으로 그린 계절 그림 배경 (달에 따라 봄·여름·가을·겨울로 바뀌어요) -->
+    <!-- 하늘: 첫 화면 전체 -->
+    <svg class="scene scene-sky" viewBox="0 0 1440 560" preserveAspectRatio="xMaxYMin slice" aria-hidden="true">
+      <defs>
+        <!-- 선을 살짝 삐뚤게 해서 손그림 느낌 -->
+        <filter id="hs-wob" x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <!-- 종이 질감 -->
+        <filter id="hs-grain" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+          <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.16 0"/>
+        </filter>
+        <filter id="hs-soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="14"/></filter>
+      </defs>
+      <g id="heroSceneArt"></g>
+      <rect width="1440" height="560" filter="url(#hs-grain)"/>
+    </svg>
+    <!-- 땅: 맨 아래 띠 (언덕·나무·바다) -->
+    <svg class="scene scene-ground" viewBox="0 330 1440 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <!-- 땅 그림에만 종이 질감 입히기 -->
+        <filter id="hs-paper" x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="t"/>
+          <feColorMatrix in="t" values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.25  0 0 0 0.16 0" result="g"/>
+          <feComposite in="g" in2="SourceAlpha" operator="in" result="gc"/>
+          <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gc"/></feMerge>
+        </filter>
+      </defs>
+      <g id="heroSceneGround" filter="url(#hs-paper)"></g>
+    </svg>
+
+    <div class="hero-inner">
+      <div>
+        <span class="badge">🌱 지구환경과학과 · AI 부트캠프</span>
+        <!-- ✏️ 첫 화면 제목과 한 줄 소개 -->
+        <h1>지구를 공부하던 제가<br><span class="hl">AI를 배우며</span><br>새로운 길을 그리고 있어요</h1>
+        <p>환경을 아는 개발자로서, 사람과 지구 모두에게 쓸모 있는 서비스를 만들고 싶어요.</p>
+        <a class="btn" href="#about">나를 소개할게요 →</a>
+      </div>
+
+      <!-- 직접 그린 지구 그림 (혼자 천천히 돌고, 끌어서 돌릴 수도 있어요) -->
+      <div class="earth-wrap">
+        <svg class="earth" id="earth" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+          tabindex="0" role="img" aria-label="돌려 볼 수 있는 지구. 마우스로 끌거나 화살표 키로 돌릴 수 있어요.">
+          <defs>
+            <radialGradient id="sea" cx="38%" cy="35%" r="70%">
+              <stop offset="0%" stop-color="#5fc3f0"/>
+              <stop offset="60%" stop-color="#1a7fc0"/>
+              <stop offset="100%" stop-color="#0b3a5b"/>
+            </radialGradient>
+            <radialGradient id="shade" cx="35%" cy="30%" r="75%">
+              <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000" stop-opacity="0.35"/>
+            </radialGradient>
+            <clipPath id="globe"><circle cx="100" cy="100" r="90"/></clipPath>
+            <!-- 대륙 모양 (400px 폭을 한 바퀴로 반복) -->
+            <g id="land" fill="#3fbf7f">
+              <path d="M20 60 q15 -18 38 -10 q14 6 10 20 q-4 14 -20 14 q-6 12 -18 8 q-14 -6 -14 -18 q-2 -8 4 -14z"/>
+              <path d="M55 105 q12 -4 20 6 q8 12 2 28 q-6 18 -16 22 q-8 -4 -8 -20 q-2 -14 2 -36z"/>
+              <path d="M120 50 q20 -10 44 -2 q22 6 30 20 q4 12 -10 16 q-10 2 -16 12 q-6 10 -20 6 q-12 -4 -16 -16 q-14 -4 -16 -16 q0 -12 4 -20z"/>
+              <path d="M140 110 q14 -6 22 4 q8 12 0 26 q-8 12 -18 8 q-10 -6 -8 -20 q0 -12 4 -18z"/>
+              <path d="M170 150 q14 -4 20 6 q2 10 -10 12 q-12 0 -10 -18z"/>
+              <path d="M300 70 q16 -12 34 -4 q12 8 6 22 q-6 10 -20 10 q-10 10 -22 2 q-8 -10 2 -30z"/>
+              <path d="M250 120 q10 -8 20 0 q8 10 0 24 q-10 12 -18 4 q-8 -10 -2 -28z"/>
+            </g>
+          </defs>
+          <circle cx="100" cy="100" r="90" fill="url(#sea)"/>
+          <g clip-path="url(#globe)">
+            <g id="continents">
+              <use href="#land"/>
+              <use href="#land" x="400"/>
+            </g>
+            <!-- 구름 -->
+            <g fill="#fff" opacity="0.55">
+              <ellipse cx="60" cy="45" rx="22" ry="5"/>
+              <ellipse cx="135" cy="140" rx="26" ry="5"/>
+              <ellipse cx="150" cy="80" rx="14" ry="4"/>
+            </g>
+          </g>
+          <circle cx="100" cy="100" r="90" fill="url(#shade)"/>
+          <circle cx="100" cy="100" r="93" fill="none" stroke="#9ff0c4" stroke-opacity="0.35" stroke-width="3"/>
+        </svg>
+        <p class="earth-hint" id="earthHint">👆 끌어서 지구를 돌려 보세요</p>
+      </div>
+    </div>
+
+  </header>
+
+  <main>
+    <!-- =====================================================
+         ✏️ 1. 소개: 이름, 학과, 취미
+         ===================================================== -->
+    <section id="about" class="fold">
+      <h2 class="section-head">
+        <button class="fold-btn" type="button" aria-expanded="true" aria-controls="panel-about">
+          <span class="head-text"><span class="eyebrow">ABOUT ME</span><span class="title">소개</span></span>
+          <span class="fold-hint">접기</span><span class="fold-arrow" aria-hidden="true">▾</span>
+        </button>
+      </h2>
+      <div class="panel" id="panel-about"><div class="panel-inner">
+      <div class="grid grid-3 about">
+        <div class="card reveal">
+          <div class="icon">🙋‍♀️</div>
+          <p class="label">이름</p>
+          <p class="value">유세린</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon">🌏</div>
+          <p class="label">학과</p>
+          <p class="value">지구환경과학과</p>
+        </div>
+        <div class="card reveal">
+          <div class="icon">🥾</div>
+          <p class="label">취미</p>
+          <p class="value">여행, 산책·등산</p>
+        </div>
+      </div>
+      </div></div>
+    </section>
+
+    <!-- =====================================================
+         ✏️ 2. 관심 분야
+         ===================================================== -->
+    <section id="interests" class="fold">
+      <h2 class="section-head">
+        <button class="fold-btn" type="button" aria-expanded="true" aria-controls="panel-interests">
+          <span class="head-text"><span class="eyebrow">INTERESTS</span><span class="title">관심 분야</span></span>
+          <span class="fold-hint">접기</span><span class="fold-arrow" aria-hidden="true">▾</span>
+        </button>
+      </h2>
+      <div class="panel" id="panel-interests"><div class="panel-inner">
+      <div class="interests">
+        <article class="card interest reveal">
+          <div class="icon">🤖</div>
+          <h3>인공지능 AI</h3>
+          <p>데이터에서 스스로 규칙을 배우는 AI를 공부하고 있어요.</p>
+          <p class="eco">🌱 기후·환경 변화를 예측하는 AI에 관심이 많아요</p>
+        </article>
+        <article class="card interest reveal">
+          <div class="icon">💻</div>
+          <h3>웹 개발</h3>
+          <p>HTML, CSS, JavaScript로 누구나 볼 수 있는 웹페이지를 만들어요.</p>
+          <p class="eco">🌱 환경 정보를 쉽게 보여 주는 웹을 만들고 싶어요</p>
+        </article>
+        <article class="card interest reveal">
+          <div class="icon">📊</div>
+          <h3>데이터 분석</h3>
+          <p>숫자 속에 숨은 이야기를 찾아 그래프로 보여 주는 게 좋아요.</p>
+          <p class="eco">🌱 기온·미세먼지 같은 환경 데이터를 분석해요</p>
+        </article>
+        <article class="card interest reveal">
+          <div class="icon">🧳</div>
+          <h3>여행</h3>
+          <p>새로운 곳에 가서 그곳의 자연과 풍경을 직접 보고 느끼는 걸 좋아해요.</p>
+          <p class="eco nature">🌿 바다, 산, 숲처럼 자연 속으로 떠나는 여행이 제일 좋아요</p>
+        </article>
+        <article class="card interest reveal">
+          <div class="icon">🌳</div>
+          <h3>산책</h3>
+          <p>천천히 걸으며 계절마다 바뀌는 나무와 하늘, 바람을 즐겨요.</p>
+          <p class="eco nature">🌿 자연 속을 걷다 보면 마음이 맑아지고, 지구가 더 소중해져요</p>
+        </article>
+      </div>
+      </div></div>
+    </section>
+
+    <!-- =====================================================
+         ✏️ 3. 연락처: your@email.com 을 내 이메일로 바꾸세요 (두 군데!)
+         ===================================================== -->
+    <section id="contact" class="fold">
+      <h2 class="section-head">
+        <button class="fold-btn" type="button" aria-expanded="true" aria-controls="panel-contact">
+          <span class="head-text"><span class="eyebrow">CONTACT</span><span class="title">연락처</span></span>
+          <span class="fold-hint">접기</span><span class="fold-arrow" aria-hidden="true">▾</span>
+        </button>
+      </h2>
+      <div class="panel" id="panel-contact"><div class="panel-inner">
+      <div class="card contact reveal">
+        <div>
+          <h3>📮 언제든 편하게 연락 주세요</h3>
+          <p>함께 지구를 위한 프로젝트를 해 보고 싶다면 환영이에요!</p>
+          <p class="email" id="email">your@email.com</p>
+        </div>
+        <div class="contact-buttons">
+          <a class="btn-mail" href="mailto:your@email.com">✉️ 메일 보내기</a>
+          <button class="btn-copy" type="button" id="copyBtn">📋 주소 복사</button>
+        </div>
+      </div>
+      </div></div>
+    </section>
+  </main>
+
+  <footer>
+    <!-- 맨 아래 풀밭과 꽃 (밝은 모드에서만 보여요) -->
+    <svg class="meadow" viewBox="0 0 1440 70" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 40 C 200 20 400 48 640 34 C 880 20 1120 46 1440 30 L1440 70 L0 70Z" fill="#b9e4c6"/>
+      <path d="M0 54 C 260 40 520 62 780 50 C 1040 38 1260 58 1440 48 L1440 70 L0 70Z" fill="#8fd1a5"/>
+      <g stroke="#3d9a68" stroke-width="2" stroke-linecap="round" fill="none">
+        <path d="M120 54 q-2 -10 -6 -13 M120 54 q1 -11 4 -15"/><path d="M420 50 q-2 -10 -6 -13 M420 50 q2 -11 5 -14"/>
+        <path d="M700 52 q-2 -10 -6 -13 M700 52 q1 -11 4 -15"/><path d="M1010 46 q-2 -10 -6 -13 M1010 46 q2 -11 5 -14"/>
+        <path d="M1300 50 q-2 -10 -6 -13 M1300 50 q1 -11 4 -15"/>
+      </g>
+      <g>
+        <line x1="260" y1="50" x2="260" y2="36" stroke="#3d9a68" stroke-width="2"/><circle cx="260" cy="34" r="5" fill="#ff9fb5"/><circle cx="260" cy="34" r="2" fill="#ffe27a"/>
+        <line x1="560" y1="54" x2="560" y2="40" stroke="#3d9a68" stroke-width="2"/><circle cx="560" cy="38" r="5" fill="#ffe27a"/><circle cx="560" cy="38" r="2" fill="#f2a13b"/>
+        <line x1="860" y1="50" x2="860" y2="36" stroke="#3d9a68" stroke-width="2"/><circle cx="860" cy="34" r="5" fill="#fff"/><circle cx="860" cy="34" r="2" fill="#ffd24a"/>
+        <line x1="1160" y1="48" x2="1160" y2="34" stroke="#3d9a68" stroke-width="2"/><circle cx="1160" cy="32" r="5" fill="#c9a4ff"/><circle cx="1160" cy="32" r="2" fill="#ffe27a"/>
+      </g>
+    </svg>
+    <p>🌍 © 2026 유세린 · 지구를 위한 코드를 씁니다</p>
+  </footer>
+
+  <script>
+    /* =========================================================
+       JavaScript 0: 🎨 캘린더 같은 손그림 계절 배경
+       오늘 날짜의 달을 보고 봄·여름·가을·겨울 그림을 그려요
+       (12~2월 겨울, 3~5월 봄, 6~8월 여름, 9~11월 가을)
+       ========================================================= */
+    const SEASON = ["winter", "winter", "spring", "spring", "spring", "summer",
+                    "summer", "summer", "autumn", "autumn", "autumn", "winter"][new Date().getMonth()];
+    (function () {
+      const art = document.getElementById("heroSceneArt");
+      const ground = document.getElementById("heroSceneGround");
+      const hero = document.querySelector(".hero");
+      if (!art || !ground || !hero) return;
+      const AW = 1440, AH = 560;
+
+      // 그림 도우미 (캘린더와 같은 방식)
+      function rand(seed) { let s = (seed * 9301 + 49297) % 233280 + 1; return function () { return (s = (s * 16807) % 2147483647) / 2147483647; }; }
+      function n1(v) { return Math.round(v * 10) / 10; }
+      function pick(r, arr) { return arr[Math.floor(r() * arr.length)]; }
+      function flat(c) { return '<rect width="' + AW + '" height="' + AH + '" fill="' + c + '"/>'; }
+      function sky(id, c1, c2) {
+        return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+               '<rect width="' + AW + '" height="' + AH + '" fill="url(#' + id + ')"/>';
+      }
+      function starField(seed, count, color, maxY) {
+        const r = rand(seed); let h = "";
+        for (let i = 0; i < count; i++) {
+          const x = n1(r() * AW), y = n1(r() * maxY);
+          if (r() > 0.9) {
+            const s = n1(4 + r() * 4), q = n1(s * 0.25);
+            h += '<path d="M' + x + ' ' + n1(y - s) + 'L' + n1(x + q) + ' ' + n1(y - q) + 'L' + n1(x + s) + ' ' + y + 'L' + n1(x + q) + ' ' + n1(y + q) + 'L' + x + ' ' + n1(y + s) + 'L' + n1(x - q) + ' ' + n1(y + q) + 'L' + n1(x - s) + ' ' + y + 'L' + n1(x - q) + ' ' + n1(y - q) + 'Z" fill="' + color + '"/>';
+          } else {
+            h += '<circle cx="' + x + '" cy="' + y + '" r="' + n1(0.6 + r() * 1.6) + '" fill="' + color + '" opacity="' + n1(0.45 + r() * 0.55) + '"/>';
+          }
+        }
+        return h;
+      }
+      function dots(seed, count, color, rMin, rMax, yMin, yMax, op) {
+        const r = rand(seed); let h = "";
+        for (let i = 0; i < count; i++)
+          h += '<circle cx="' + n1(r() * AW) + '" cy="' + n1(yMin + r() * (yMax - yMin)) + '" r="' + n1(rMin + r() * (rMax - rMin)) + '" fill="' + color + '" opacity="' + (op || 0.85) + '"/>';
+        return h;
+      }
+      function pine(x, base, h, c, snow) {
+        const w = h * 0.42, t = function (v) { return n1(base - h * v); }, X = function (d) { return n1(x + d); };
+        let p = '<rect x="' + X(-h * 0.03) + '" y="' + t(0.16) + '" width="' + n1(h * 0.06) + '" height="' + n1(h * 0.16) + '" fill="#6b4f3a"/>' +
+          '<path d="M' + n1(x) + ' ' + t(1) + 'L' + X(w * 0.55) + ' ' + t(0.6) + 'L' + X(-w * 0.55) + ' ' + t(0.6) + 'Z' +
+          'M' + n1(x) + ' ' + t(0.82) + 'L' + X(w * 0.78) + ' ' + t(0.38) + 'L' + X(-w * 0.78) + ' ' + t(0.38) + 'Z' +
+          'M' + n1(x) + ' ' + t(0.62) + 'L' + X(w) + ' ' + t(0.14) + 'L' + X(-w) + ' ' + t(0.14) + 'Z" fill="' + c + '"/>';
+        if (snow) p += '<path d="M' + n1(x) + ' ' + t(1) + 'L' + X(w * 0.19) + ' ' + t(0.86) + 'L' + X(-w * 0.19) + ' ' + t(0.86) + 'Z' +
+          'M' + n1(x) + ' ' + t(0.82) + 'L' + X(w * 0.21) + ' ' + t(0.7) + 'L' + X(-w * 0.21) + ' ' + t(0.7) + 'Z' +
+          'M' + n1(x) + ' ' + t(0.62) + 'L' + X(w * 0.25) + ' ' + t(0.5) + 'L' + X(-w * 0.25) + ' ' + t(0.5) + 'Z" fill="#f7f9fc"/>';
+        return p;
+      }
+      function roundTree(r, x, base, h, cols) {
+        let p = '<path d="M' + (x - 6) + ' ' + base + 'L' + (x - 3) + ' ' + n1(base - h * 0.55) + 'L' + (x + 3) + ' ' + n1(base - h * 0.55) + 'L' + (x + 6) + ' ' + base + 'Z" fill="#7a5040"/>';
+        const cy = base - h * 0.66;
+        for (let i = 0; i < 9; i++)
+          p += '<circle cx="' + n1(x + (r() - 0.5) * h * 0.5) + '" cy="' + n1(cy + (r() - 0.5) * h * 0.4) + '" r="' + n1(h * (0.15 + r() * 0.1)) + '" fill="' + pick(r, cols) + '" opacity=".92"/>';
+        return p;
+      }
+      function leaf(x, y, s, rot, c) {
+        return '<g transform="translate(' + n1(x) + ' ' + n1(y) + ') rotate(' + Math.round(rot) + ') scale(' + n1(s) + ')">' +
+          '<path d="M0 -10C7 -6 7 5 0 10C-7 5 -7 -6 0 -10Z" fill="' + c + '"/><path d="M0 -9V12" stroke="rgba(60,40,20,.35)" stroke-width="1" fill="none"/></g>';
+      }
+      function maple(x, y, s, rot, c) {
+        return '<g transform="translate(' + n1(x) + ' ' + n1(y) + ') rotate(' + Math.round(rot) + ') scale(' + n1(s) + ')">' +
+          '<path d="M0 -12L3 -5L9 -7L6 0L11 3L4 4L3 10L0 6L-3 10L-4 4L-11 3L-6 0L-9 -7L-3 -5Z" fill="' + c + '"/><path d="M0 -8V15" stroke="rgba(60,40,20,.35)" stroke-width="1" fill="none"/></g>';
+      }
+      function flower(x, y, rr, c, center) {
+        let p = "";
+        for (let i = 0; i < 5; i++) {
+          const a = i * Math.PI * 2 / 5;
+          p += '<circle cx="' + n1(x + Math.cos(a) * rr) + '" cy="' + n1(y + Math.sin(a) * rr) + '" r="' + n1(rr * 0.85) + '" fill="' + c + '"/>';
+        }
+        return p + '<circle cx="' + n1(x) + '" cy="' + n1(y) + '" r="' + n1(rr * 0.6) + '" fill="' + center + '"/>';
+      }
+      function cloud(x, y, s, c) {
+        return '<g fill="' + c + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="6" rx="38" ry="10"/><circle cx="-14" cy="0" r="12"/><circle cx="6" cy="-6" r="16"/><circle cx="22" cy="2" r="10"/></g>';
+      }
+      function wave(y, amp, len, color, phase) {
+        let d = "M" + (-phase) + " " + y;
+        for (let x = -phase; x < AW + len; x += len) d += "q" + (len / 4) + " " + (-amp) + " " + (len / 2) + " 0t" + (len / 2) + " 0";
+        return '<path d="' + d + "V" + AH + "H" + (-phase) + 'Z" fill="' + color + '"/>';
+      }
+      // 하늘(sky)은 첫 화면 전체에, 땅(ground)은 맨 아래 띠에 그려요
+      // 땅 그림의 세로 좌표는 330~560 범위예요 (맨 아래가 560)
+      const FRONT = '<path class="front" d="M0 536Q360 521 720 533T1440 527V560H0Z"/>';   // 맨 앞 땅: 페이지 배경색과 이어져요
+      const WOB = function (s) { return '<g filter="url(#hs-wob)">' + s + "</g>"; };
+
+      const SCENES = {
+        /* ❄️ 겨울 · 별 내리는 눈 덮인 숲 (캘린더 12월 그림처럼) */
+        winter: {
+          ink: "#f6e7b0", light: false,
+          sky: function () {
+            return sky("hsSkyW", "#1d2946", "#34476e") +
+              '<ellipse cx="900" cy="150" rx="520" ry="60" fill="#6b5fb0" opacity=".18" filter="url(#hs-soft)"/>' +
+              WOB(starField(11, 190, "#f6e7b0", 470) +
+                '<circle cx="1385" cy="72" r="54" fill="#f8edc7" opacity=".12"/><circle cx="1385" cy="72" r="28" fill="#f8edc7"/>' +
+                '<circle cx="1375" cy="65" r="5" fill="#eadcae" opacity=".7"/><circle cx="1395" cy="82" r="3.5" fill="#eadcae" opacity=".7"/>' +
+                dots(12, 120, "#ffffff", 1.2, 3, 0, 560, 0.75));
+          },
+          ground: function () {
+            return WOB('<path d="M0 452Q320 398 700 442T1440 426V560H0Z" fill="#c9d4e2"/>' +
+              [40, 125, 215, 470, 590, 860, 990, 1240, 1325, 1405].map(function (x, i) { return pine(x, 458 + (i % 2) * 8, 70 + (i % 3) * 18, "#2e4b43", true); }).join("") +
+              '<path d="M0 497Q420 460 840 492T1440 480V560H0Z" fill="#eef2f7"/>' +
+              [300, 385, 660, 735, 1060, 1140].map(function (x, i) { return pine(x, 518, 80 + (i % 2) * 22, "#36594d", true); }).join("") +
+              dots(13, 60, "#ffffff", 1.2, 2.6, 340, 530, 0.8) + FRONT);
+          }
+        },
+        /* 🌸 봄 · 벚꽃 나무와 들꽃 */
+        spring: {
+          ink: "#d07a90", light: true,
+          sky: function () {
+            const r = rand(44), pinks = ["#f4b6c2", "#f7cdd6", "#ee9fb2", "#fbe0e6"];
+            let petals = "";
+            for (let i = 0; i < 70; i++) {
+              const x = n1(r() * AW), y = n1(r() * 540);
+              petals += '<ellipse cx="' + x + '" cy="' + y + '" rx="4.5" ry="2.5" fill="' + pick(r, pinks) + '" transform="rotate(' + Math.round(r() * 180) + " " + x + " " + y + ')"/>';
+            }
+            return flat("#fcf1f2") + WOB(cloud(380, 100, 1.6, "#ffffff") + cloud(860, 70, 1.2, "#ffffff") + cloud(1250, 140, 1.4, "#ffffff") + petals);
+          },
+          ground: function () {
+            const r = rand(41), pinks = ["#f4b6c2", "#f7cdd6", "#ee9fb2", "#fbe0e6"];
+            function blossom(cx, cy, rx, ry, n, base) {
+              let p = '<path d="M' + (cx - 8) + " " + base + "Q" + (cx - 4) + " " + (cy + 45) + " " + cx + " " + (cy + 14) +
+                "M" + (cx - 2) + " " + (cy + 38) + "Q" + (cx - 32) + " " + (cy + 20) + " " + (cx - 66) + " " + (cy + 6) +
+                "M" + cx + " " + (cy + 30) + "Q" + (cx + 32) + " " + (cy + 14) + " " + (cx + 60) + " " + cy +
+                '" stroke="#7a5a48" stroke-width="7" stroke-linecap="round" fill="none"/>';
+              for (let i = 0; i < n; i++) {
+                const a = r() * Math.PI * 2, d = Math.sqrt(r());
+                p += '<circle cx="' + n1(cx + Math.cos(a) * rx * d) + '" cy="' + n1(cy + Math.sin(a) * ry * d) + '" r="' + n1(9 + r() * 13) + '" fill="' + pick(r, pinks) + '" opacity=".85"/>';
+              }
+              return p;
+            }
+            let fl = "";
+            for (let i = 0; i < 80; i++) {
+              const x = r() * AW, y = 500 + r() * 30;
+              fl += '<path d="M' + n1(x) + " " + n1(y) + 'v14" stroke="#6f9a4f" stroke-width="2"/>' +
+                flower(x, y, 3 + r() * 3, pick(r, ["#ffffff", "#f6d36b", "#c7b2ea", "#f4a28c"]), pick(r, ["#f4c84a", "#e08a3c"]));
+            }
+            return WOB('<path d="M0 458Q360 418 760 448T1440 435V560H0Z" fill="#e3edd5"/>' +
+              blossom(110, 410, 105, 45, 60, 505) + blossom(650, 425, 80, 36, 40, 505) + blossom(1330, 405, 110, 48, 65, 505) +
+              '<path d="M0 494Q400 470 820 492T1440 484V560H0Z" fill="#d1e4bd"/>' + fl + FRONT);
+          }
+        },
+        /* 🌊 여름 · 바다와 고래, 돛단배 */
+        summer: {
+          ink: "#2f7fa3", light: true,
+          sky: function () {
+            return sky("hsSkyS", "#fff6e6", "#fde0bd") + WOB(
+              cloud(300, 100, 1.4, "#ffffff") + cloud(860, 80, 1.1, "#ffffff") +
+              '<circle cx="1370" cy="90" r="72" fill="#f6b860" opacity=".22"/><circle cx="1370" cy="90" r="46" fill="#f6b860"/>' +
+              '<path d="M1120 40q7 -7 14 0q7 -7 14 0M1165 62q6 -6 12 0q6 -6 12 0M1080 28q6 -6 12 0q6 -6 12 0" stroke="#6b6b6b" fill="none" stroke-width="2"/>');
+          },
+          ground: function () {
+            return WOB(wave(445, 7, 120, "#a9d4df", 0) +
+              '<path d="M600 445H660L648 457H612Z" fill="#c8623e"/><path d="M630 445V395" stroke="#6b4f3a" stroke-width="3"/><path d="M633 398L662 440H633Z" fill="#ffffff"/><path d="M627 406L604 440H627Z" fill="#f4efe6"/>' +
+              wave(466, 8, 160, "#7dbbd0", 40) +
+              '<path d="M1010 506Q1003 480 978 463Q1004 467 1014 482Q1024 467 1050 463Q1025 480 1018 506Z" fill="#2f6f8f"/>' +
+              '<path d="M250 500Q245 482 228 470Q246 473 253 483Q260 473 278 470Q261 482 256 500Z" fill="#2f6f8f"/>' +
+              wave(492, 9, 130, "#5aa1bf", 20) + wave(516, 10, 190, "#3c86a8", 70) +
+              dots(71, 40, "#ffffff", 1, 2.4, 470, 530, 0.6) + FRONT);
+          }
+        },
+        /* 🍁 가을 · 단풍 숲과 버섯 */
+        autumn: {
+          ink: "#c8622e", light: true,
+          sky: function () {
+            const r = rand(72), cols = ["#e0843f", "#c9532e", "#f0b44c", "#d96c3a", "#b8442a"];
+            let lv = "";
+            for (let i = 0; i < 45; i++) lv += (r() > 0.5 ? leaf : maple)(r() * AW, r() * 540, 0.9 + r() * 0.8, r() * 360, pick(r, cols));
+            return flat("#fcf0e2") + WOB('<circle cx="1370" cy="90" r="58" fill="#f6c86a" opacity=".22"/><circle cx="1370" cy="90" r="36" fill="#f6c86a" opacity=".8"/>' + lv);
+          },
+          ground: function () {
+            const r = rand(71), cols = ["#e0843f", "#c9532e", "#f0b44c", "#d96c3a", "#b8442a"];
+            let trees = "";
+            [[60, 505, 130], [180, 510, 160], [300, 505, 120], [560, 512, 100], [820, 512, 110], [1130, 506, 140], [1250, 510, 165], [1380, 505, 130]]
+              .forEach(function (t) { trees += roundTree(r, t[0], t[1], t[2], cols); });
+            function mush(x, s, c) {
+              const b = 530;
+              return '<rect x="' + n1(x - 2 * s) + '" y="' + n1(b - 8 * s) + '" width="' + n1(4 * s) + '" height="' + n1(8 * s) + '" rx="' + n1(1.5 * s) + '" fill="#f3e6cf"/>' +
+                '<path d="M' + n1(x - 8 * s) + " " + n1(b - 7 * s) + "Q" + x + " " + n1(b - 20 * s) + " " + n1(x + 8 * s) + " " + n1(b - 7 * s) + 'Z" fill="' + c + '"/>' +
+                '<circle cx="' + n1(x - 3 * s) + '" cy="' + n1(b - 11 * s) + '" r="' + n1(1.3 * s) + '" fill="#fff"/><circle cx="' + n1(x + 3 * s) + '" cy="' + n1(b - 10 * s) + '" r="' + n1(s) + '" fill="#fff"/>';
+            }
+            return WOB('<path d="M0 455Q450 410 900 445T1440 435V560H0Z" fill="#f3d9b5"/>' + trees +
+              '<path d="M0 515Q720 495 1440 518V560H0Z" fill="#e6c08f"/>' +
+              mush(420, 1.8, "#c9532e") + mush(448, 1.2, "#d96c3a") + mush(960, 1.5, "#b8442a") + FRONT);
+          }
+        }
+      };
+
+      const scene = SCENES[SEASON];
+      art.innerHTML = scene.sky();
+      ground.innerHTML = scene.ground();
+      hero.style.setProperty("--scene-ink", scene.ink);
+      if (scene.light) hero.classList.add("scene-light");
+    })();
+
+    /* =========================================================
+       JavaScript 1: 스크롤하면 카드가 스르륵 나타나기
+       ========================================================= */
+    const revealItems = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.15 });
+      revealItems.forEach(function (el, i) {
+        el.style.transitionDelay = (i % 4) * 0.08 + "s";  // 카드가 순서대로 나타나게
+        io.observe(el);
+      });
+    } else {
+      revealItems.forEach(function (el) { el.classList.add("show"); });
+    }
+
+    /* =========================================================
+       JavaScript 2: 지금 보고 있는 섹션의 메뉴에 색 칠하기
+       ========================================================= */
+    const links = document.querySelectorAll(".nav-links a");
+    const sections = document.querySelectorAll("main section");
+    function updateActive() {
+      let current = "";
+      sections.forEach(function (sec) {
+        if (window.scrollY >= sec.offsetTop - 120) current = sec.id;
+      });
+      links.forEach(function (a) {
+        a.classList.toggle("active", a.getAttribute("href") === "#" + current);
+      });
+    }
+    window.addEventListener("scroll", updateActive, { passive: true });
+    updateActive();
+
+    /* =========================================================
+       JavaScript: 카테고리(소개·관심 분야·프로젝트·연락처) 열고 접기
+       ========================================================= */
+    function setFold(section, open) {
+      const btn = section.querySelector(".fold-btn");
+      const panel = section.querySelector(".panel");
+      const hint = section.querySelector(".fold-hint");
+      if (open === !section.classList.contains("closed")) return;   // 이미 그 상태면 그대로
+
+      if (open) {
+        section.classList.remove("closed");
+        panel.style.maxHeight = panel.scrollHeight + "px";          // 0 → 내용 높이로 늘어나기
+        panel.addEventListener("transitionend", function done(e) {
+          if (e.propertyName !== "max-height") return;
+          panel.style.maxHeight = "none";                           // 다 열리면 높이 제한 풀기
+          panel.removeEventListener("transitionend", done);
+        });
+        // 안에 있는 카드들이 보이게
+        panel.querySelectorAll(".reveal").forEach(function (el) { el.classList.add("show"); });
+      } else {
+        panel.style.maxHeight = panel.scrollHeight + "px";          // 지금 높이 → 0으로 줄어들기
+        panel.offsetHeight;
+        panel.style.maxHeight = "0px";
+        section.classList.add("closed");
+      }
+      btn.setAttribute("aria-expanded", String(open));
+      hint.textContent = open ? "접기" : "펼치기";
+    }
+    document.querySelectorAll(".fold").forEach(function (section) {
+      section.querySelector(".fold-btn").addEventListener("click", function () {
+        setFold(section, section.classList.contains("closed"));
+      });
+    });
+
+    /* =========================================================
+       JavaScript 3: 메뉴를 누르면 해당 섹션으로 부드럽게 스크롤
+       (위쪽 메뉴 높이만큼 비워 두고 멈춰서 제목이 가려지지 않아요)
+       ========================================================= */
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        const id = link.getAttribute("href");
+        const target = id === "#top" ? document.body : document.querySelector(id);
+        if (!target) return;
+        e.preventDefault();
+        if (target.classList && target.classList.contains("fold")) setFold(target, true);  // 접혀 있으면 먼저 열기
+        const navHeight = document.querySelector(".nav").offsetHeight;
+        const y = id === "#top" ? 0 : target.getBoundingClientRect().top + window.scrollY - navHeight - 8;
+        window.scrollTo({ top: y, behavior: reduceMotion ? "auto" : "smooth" });
+        // 주소창에 #섹션 이름 표시 (미리보기 창처럼 허용되지 않는 곳에서는 조용히 건너뛰어요)
+        try { history.replaceState(null, "", id); } catch (err) {}
+      });
+    });
+
+    /* =========================================================
+       JavaScript: 🌌 우주 배경 (반짝이는 별 + 가끔 떨어지는 별똥별)
+       별 개수를 바꾸려면 STAR_COUNT 숫자를 바꾸세요
+       ========================================================= */
+    const STAR_COUNT = 260;
+    const space = document.getElementById("space");
+    const sctx = space.getContext("2d");
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let stars = [], meteor = null, spaceRunning = false, nextMeteor = 0;
+
+    function sizeSpace() {
+      const dpr = window.devicePixelRatio || 1;
+      space.width = window.innerWidth * dpr;
+      space.height = window.innerHeight * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = [];
+      for (let i = 0; i < STAR_COUNT; i++) {
+        const r = Math.random();
+        stars.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          size: r < 0.85 ? Math.random() * 1.1 + 0.3 : Math.random() * 1.6 + 1.1,  // 대부분 작은 별, 가끔 큰 별
+          speed: Math.random() * 0.02 + 0.005,      // 반짝이는 속도
+          phase: Math.random() * Math.PI * 2,
+          tint: ["#ffffff", "#cfe3ff", "#fff2cf", "#ffd9e8"][Math.floor(Math.random() * 4)]  // 별 색
+        });
+      }
+    }
+
+    function drawSpace(time) {
+      const w = window.innerWidth, h = window.innerHeight;
+      sctx.clearRect(0, 0, w, h);
+
+      // 반짝이는 별
+      for (const st of stars) {
+        const twinkle = calm ? 0.8 : 0.45 + 0.55 * Math.abs(Math.sin(st.phase + time * st.speed * 0.06));
+        sctx.globalAlpha = twinkle;
+        sctx.fillStyle = st.tint;
+        sctx.beginPath();
+        sctx.arc(st.x, st.y, st.size, 0, Math.PI * 2);
+        sctx.fill();
+        if (st.size > 1.5) {                     // 큰 별은 십자 모양 빛
+          sctx.globalAlpha = twinkle * 0.35;
+          sctx.fillRect(st.x - st.size * 3, st.y - 0.4, st.size * 6, 0.8);
+          sctx.fillRect(st.x - 0.4, st.y - st.size * 3, 0.8, st.size * 6);
+        }
+      }
+
+      // 별똥별: 몇 초에 한 번 대각선으로 휙
+      if (!calm) {
+        if (!meteor && time > nextMeteor) {
+          meteor = { x: Math.random() * w * 0.7 + w * 0.3, y: Math.random() * h * 0.3, life: 0 };
+        }
+        if (meteor) {
+          meteor.life += 1;
+          const len = 120;
+          const mx = meteor.x - meteor.life * 9, my = meteor.y + meteor.life * 4.5;
+          const grad = sctx.createLinearGradient(mx, my, mx + len, my - len / 2);
+          grad.addColorStop(0, "rgba(255,255,255,0.9)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          sctx.globalAlpha = Math.max(0, 1 - meteor.life / 60);
+          sctx.strokeStyle = grad;
+          sctx.lineWidth = 2;
+          sctx.beginPath();
+          sctx.moveTo(mx, my);
+          sctx.lineTo(mx + len, my - len / 2);
+          sctx.stroke();
+          if (meteor.life > 60) { meteor = null; nextMeteor = time + 3000 + Math.random() * 5000; }
+        }
+      }
+      sctx.globalAlpha = 1;
+
+      if (spaceRunning && !calm) requestAnimationFrame(drawSpace);
+    }
+
+    // 다크 모드일 때만 별을 움직여요 (밝은 모드에서는 쉬어서 배터리 절약)
+    function setSpace(on) {
+      if (on && !spaceRunning) {
+        spaceRunning = true;
+        requestAnimationFrame(drawSpace);
+      } else if (!on) {
+        spaceRunning = false;
+      }
+    }
+    sizeSpace();
+    window.addEventListener("resize", function () { sizeSpace(); if (calm) drawSpace(0); });
+
+    /* =========================================================
+       JavaScript: 🍃 밝은 모드에서 나뭇잎이 살랑살랑 떨어지기
+       잎 개수를 바꾸려면 LEAF_COUNT 숫자를 바꾸세요
+       ========================================================= */
+    // 계절에 맞춰 떨어지는 것이 바뀌어요: 겨울 눈, 봄 꽃잎, 여름 나뭇잎, 가을 단풍
+    const LEAF_COUNT = SEASON === "winter" ? 40 : 14;
+    const leafCanvas = document.getElementById("leaves");
+    const lctx = leafCanvas.getContext("2d");
+    const LEAF_COLORS = {
+      winter: ["#c5d3e6", "#d6e0ee", "#b8c8de"],
+      spring: ["#f4b6c2", "#f7cdd6", "#ee9fb2"],
+      summer: ["#4caf7d", "#6cc38f", "#8fd16a", "#3f9e6e", "#b8d86b"],
+      autumn: ["#e0843f", "#c9532e", "#f0b44c", "#d96c3a"]
+    }[SEASON];
+    let leaves = [], leavesRunning = false;
+
+    function newLeaf(anywhere) {
+      return {
+        x: Math.random() * window.innerWidth,
+        y: anywhere ? Math.random() * window.innerHeight : -20,
+        size: SEASON === "winter" ? Math.random() * 2.2 + 1.5 : Math.random() * 6 + 6,
+        fall: Math.random() * 0.35 + 0.25,       // 떨어지는 속도
+        sway: Math.random() * 1.2 + 0.6,         // 좌우로 흔들리는 정도
+        phase: Math.random() * Math.PI * 2,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        color: LEAF_COLORS[Math.floor(Math.random() * LEAF_COLORS.length)]
+      };
+    }
+    function sizeLeaves() {
+      const dpr = window.devicePixelRatio || 1;
+      leafCanvas.width = window.innerWidth * dpr;
+      leafCanvas.height = window.innerHeight * dpr;
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      leaves = [];
+      for (let i = 0; i < LEAF_COUNT; i++) leaves.push(newLeaf(true));
+    }
+    function drawLeaf(l) {
+      lctx.save();
+      lctx.translate(l.x, l.y);
+      lctx.rotate(l.angle);
+      lctx.globalAlpha = 0.55;
+      lctx.fillStyle = l.color;
+      if (SEASON === "winter") {                 // 눈송이: 동그라미
+        lctx.globalAlpha = 0.8;
+        lctx.beginPath();
+        lctx.arc(0, 0, l.size, 0, Math.PI * 2);
+        lctx.fill();
+        lctx.restore();
+        return;
+      }
+      if (SEASON === "spring") {                 // 꽃잎: 작은 타원
+        lctx.beginPath();
+        lctx.ellipse(0, 0, l.size * 0.55, l.size * 0.32, 0, 0, Math.PI * 2);
+        lctx.fill();
+        lctx.restore();
+        return;
+      }
+      lctx.beginPath();                          // 잎 모양
+      lctx.moveTo(0, -l.size);
+      lctx.quadraticCurveTo(l.size * 0.9, 0, 0, l.size);
+      lctx.quadraticCurveTo(-l.size * 0.9, 0, 0, -l.size);
+      lctx.fill();
+      lctx.strokeStyle = "rgba(255,255,255,0.6)"; // 잎맥
+      lctx.lineWidth = 1;
+      lctx.beginPath();
+      lctx.moveTo(0, -l.size * 0.8);
+      lctx.lineTo(0, l.size * 0.8);
+      lctx.stroke();
+      lctx.restore();
+    }
+    function animateLeaves() {
+      const w = window.innerWidth, h = window.innerHeight;
+      lctx.clearRect(0, 0, w, h);
+      for (const l of leaves) {
+        l.phase += 0.015;
+        l.y += l.fall;
+        l.x += Math.sin(l.phase) * l.sway * 0.5;
+        l.angle += l.spin + Math.cos(l.phase) * 0.004;
+        if (l.y > h + 20) Object.assign(l, newLeaf(false));
+        drawLeaf(l);
+      }
+      if (leavesRunning) requestAnimationFrame(animateLeaves);
+    }
+    function setLeaves(on) {
+      if (calm) return;                          // 움직임 줄이기 설정이면 잎을 띄우지 않아요
+      if (on && !leavesRunning) { leavesRunning = true; requestAnimationFrame(animateLeaves); }
+      else if (!on) { leavesRunning = false; }
+    }
+    sizeLeaves();
+    window.addEventListener("resize", sizeLeaves);
+
+    /* =========================================================
+       JavaScript 4: 다크 모드 전환 버튼 (선택한 모드를 기억해요)
+       ========================================================= */
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(theme) {
+      if (theme === "dark") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        themeBtn.textContent = "☀️";
+        themeBtn.setAttribute("aria-label", "밝은 모드로 바꾸기");
+        setSpace(true);
+        setLeaves(false);
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        themeBtn.textContent = "🌙";
+        themeBtn.setAttribute("aria-label", "다크 모드로 바꾸기");
+        setSpace(false);
+        setLeaves(true);
+      }
+    }
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
+    themeBtn.addEventListener("click", function () {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+
+    /* =========================================================
+       JavaScript 5: 이메일 주소 복사 버튼
+       ========================================================= */
+    const copyBtn = document.getElementById("copyBtn");
+    copyBtn.addEventListener("click", function () {
+      const email = document.getElementById("email").textContent.trim();
+      const done = function () {
+        copyBtn.textContent = "✅ 복사했어요!";
+        setTimeout(function () { copyBtn.textContent = "📋 주소 복사"; }, 1800);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(email).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+      // 주소창이 http:// 일 때도 복사되도록 예비 방법
+      function fallback() {
+        const t = document.createElement("textarea");
+        t.value = email;
+        document.body.appendChild(t);
+        t.select();
+        try { document.execCommand("copy"); done(); } catch (e) { alert(email); }
+        document.body.removeChild(t);
+      }
+    });
+
+    /* =========================================================
+       JavaScript 6: 🌍 끌어서 돌려 보는 지구
+       혼자 천천히 돌다가, 마우스로 끌거나 손가락으로 밀면 내 맘대로 돌아가요
+       (화살표 키로도 돌릴 수 있고, 두 번 클릭하면 처음 모습으로 돌아가요)
+       ========================================================= */
+    (function () {
+      const earth = document.getElementById("earth");
+      const land = document.getElementById("continents");
+      if (!earth || !land) return;
+
+      const ROTATION_SECONDS = 24;   // 혼자 한 바퀴 도는 시간(초) - 숫자를 줄이면 더 빨리 돌아요
+      const LOOP = 400;              // 대륙 그림 한 바퀴의 폭
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const AUTO = still ? 0 : LOOP / ROTATION_SECONDS;
+      const hint = document.getElementById("earthHint");
+
+      let offset = 0, vel = 0, autoBlend = 1;
+      let dragging = false, lastX = 0, lastT = 0;
+      let running = false, prevT = 0, onScreen = true;
+
+      function apply() {
+        offset = ((offset % LOOP) + LOOP) % LOOP;
+        land.setAttribute("transform", "translate(" + (-offset).toFixed(2) + " 0)");
+      }
+      function frame(now) {
+        if (!onScreen || document.hidden) { running = false; return; }
+        const dt = Math.min(0.05, prevT ? (now - prevT) / 1000 : 0);
+        prevT = now;
+        if (!dragging) {
+          // 손을 떼면 관성으로 조금 더 돌다가 다시 혼자 천천히 돌아요
+          offset += vel * dt;
+          vel *= Math.pow(0.04, dt);
+          autoBlend = Math.min(1, autoBlend + dt * 0.5);
+          offset += AUTO * autoBlend * dt;
+        }
+        apply();
+        if (!still || dragging || Math.abs(vel) > 0.5) requestAnimationFrame(frame);
+        else running = false;
+      }
+      function wake() {
+        if (!running && onScreen && !document.hidden) { running = true; prevT = 0; requestAnimationFrame(frame); }
+      }
+      function hideHint() { if (hint) hint.classList.add("hide"); }
+
+      earth.addEventListener("pointerdown", function (e) {
+        dragging = true; autoBlend = 0; vel = 0;
+        lastX = e.clientX; lastT = performance.now();
+        earth.setPointerCapture(e.pointerId);
+        earth.classList.add("dragging");
+        hideHint(); wake();
+      });
+      earth.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        const k = 200 / earth.clientWidth;            // 화면에서 끈 거리 → 그림 속 거리
+        const d = (e.clientX - lastX) * k;
+        const now = performance.now(), dts = Math.max(0.008, (now - lastT) / 1000);
+        offset -= d;                                  // 오른쪽으로 끌면 대륙도 오른쪽으로
+        vel = vel * 0.4 + (-d / dts) * 0.6;
+        lastX = e.clientX; lastT = now;
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        earth.classList.remove("dragging");
+        if (performance.now() - lastT > 80) vel = 0;  // 멈췄다 떼면 관성 없음
+        vel = Math.max(-1200, Math.min(1200, vel));
+        wake();
+      }
+      earth.addEventListener("pointerup", endDrag);
+      earth.addEventListener("pointercancel", endDrag);
+      earth.addEventListener("dblclick", function () { offset = 0; vel = 0; apply(); wake(); });
+      earth.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft") offset += 25;
+        else if (e.key === "ArrowRight") offset -= 25;
+        else return;
+        e.preventDefault(); autoBlend = 0; apply(); hideHint(); wake();
+      });
+
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) { onScreen = entries[0].isIntersecting; wake(); }).observe(earth);
+      }
+      document.addEventListener("visibilitychange", wake);
+      if (hint) setTimeout(function () { hint.classList.add("show"); }, 600);
+      apply();
+      wake();
+    })();
+  </script>
+</body>
+</html>
